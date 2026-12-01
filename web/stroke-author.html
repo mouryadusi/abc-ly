@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>ABC LY stroke authoring and approval</title>
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/author.css">
+</head>
+<body>
+<main class="page tool">
+<h1>Stroke authoring and approval</h1>
+<p class="caption">For educators. Children see stroke order only after one person records it from a cited reference and a <b>second person</b> approves it. Nothing here is saved until you download it, and nothing is sent anywhere.</p>
+<div class="row" role="group" aria-label="Step"><button class="btn btn--parent" id="tab-author" aria-pressed="true">1. Record strokes</button><button class="btn btn--parent btn--quiet" id="tab-review" aria-pressed="false">2. Review and approve</button></div>
+<div class="bench">
+<section class="card stack" aria-label="Model letter and strokes">
+<canvas id="cv" width="560" height="560" aria-label="Drawing area"></canvas>
+<p id="count" role="status">0 strokes</p>
+<div class="row"><button class="btn btn--parent btn--quiet" id="undo">Undo last stroke</button><button class="btn btn--parent btn--quiet" id="clear">Clear</button><button class="btn btn--parent btn--quiet" id="play">Replay strokes</button></div>
+</section>
+<form id="author" class="card stack" novalidate>
+<h2>Record strokes</h2>
+<label for="lg">Language</label><select id="lg"></select>
+<label for="ch">Letter or sign</label><select id="ch"></select>
+<p class="caption">Draw each stroke over the faint letter, in the order and direction your reference gives.</p>
+<label for="ref">Reference (book, edition, page or web address)</label><input id="ref" type="text" autocomplete="off">
+<label for="au">Your name (author)</label><input id="au" type="text" autocomplete="name">
+<button class="btn btn--parent" type="submit" id="submit">Prepare for review</button>
+<p class="error" id="err" role="alert"></p>
+</form>
+<form id="review" class="card stack" hidden novalidate>
+<h2>Review and approve</h2>
+<label for="file">Open the file the author sent you</label><input id="file" type="file" accept=".json,application/json">
+<label for="paste">…or paste its contents</label><textarea id="paste" rows="4"></textarea>
+<button class="btn btn--parent btn--quiet" type="button" id="load">Load for review</button>
+<dl id="facts" class="facts" hidden><dt>Letter</dt><dd id="f-ch"></dd><dt>Language</dt><dd id="f-lg"></dd><dt>Author</dt><dd id="f-au"></dd><dt>Reference</dt><dd id="f-ref"></dd><dt>Status</dt><dd id="f-st"></dd></dl>
+<fieldset id="checks" hidden><legend>I have opened the reference and confirm</legend>
+<label class="check"><input type="checkbox" name="ok"> the letter shown is the letter in the reference</label>
+<label class="check"><input type="checkbox" name="ok"> the number of strokes and their order are right</label>
+<label class="check"><input type="checkbox" name="ok"> every stroke starts in the right place and runs the right way</label></fieldset>
+<label for="rv">Your name (reviewer)</label><input id="rv" type="text" autocomplete="name">
+<label for="note">Note (needed if you ask for changes)</label><input id="note" type="text" autocomplete="off">
+<div class="row"><button class="btn btn--parent" type="submit" id="approve">Approve</button><button class="btn btn--parent btn--quiet" type="button" id="changes">Ask for changes</button></div>
+<p class="error" id="rerr" role="alert"></p>
+</form>
+</div>
+<section class="card stack" id="result" hidden aria-label="Result">
+<h2 id="rtitle">Result</h2><p id="rnext"></p>
+<div class="row"><a class="btn btn--parent" id="dl" download>Download file</a></div>
+<label for="out">File contents</label><textarea id="out" rows="8" readonly></textarea>
+</section>
+<p class="caption">The approval stores a fingerprint of what was reviewed, so any later edit cancels it. A fingerprint is not a signature: it cannot prove who pressed Approve. Keep the educator's written sign-off as well.</p>
+</main>
+<script type="module" src="js/tools/author.js"></script>
+</body>
+</html>

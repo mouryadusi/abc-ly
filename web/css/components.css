@@ -1,0 +1,21 @@
+/* Components. Only tokens, no raw colours or sizes. */
+*,*::before,*::after{box-sizing:border-box}
+html{font-family:var(--font-ui);font-size:100%;background:var(--paper);color:var(--ink);-webkit-text-size-adjust:100%}
+body{margin:0;font-size:var(--fs-body);line-height:var(--lh-body);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--font-display);line-height:var(--lh-tight);margin:0 0 var(--s3);font-weight:700} h1{font-size:var(--fs-h1)} h2{font-size:var(--fs-h2)} h3{font-size:var(--fs-h3)}
+.caption{font-size:var(--fs-caption);color:var(--ink-soft)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+/* Buttons have a solid lower edge and sink when pressed, so they feel like things you can push. */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);font:700 var(--fs-body)/1.2 var(--font-display);min-height:var(--target-child);min-width:var(--target-child);padding:var(--s2) var(--s5);border:2px solid transparent;border-radius:var(--r-pill);
+  background:var(--primary);color:var(--on-primary);cursor:pointer;box-shadow:0 4px 0 var(--primary-edge);transition:transform var(--dur-fast) var(--ease),box-shadow var(--dur-fast) var(--ease);text-align:center;text-decoration:none}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--primary-edge)}
+.btn--accent{background:var(--accent);color:var(--on-accent);box-shadow:0 4px 0 var(--accent-edge)} .btn--accent:active{box-shadow:0 1px 0 var(--accent-edge)}
+.btn--quiet{background:var(--surface);color:var(--ink);border-color:var(--line);box-shadow:0 3px 0 var(--line)} .btn--quiet:active{box-shadow:0 0 0 var(--line)}
+.btn--parent{min-height:var(--target-parent);font-size:var(--fs-body);padding:var(--s1) var(--s4)}
+.btn--grow{flex:1}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-1);padding:var(--s5)}
+.glyph{font-size:var(--glyph-xl);line-height:1.25;text-align:center}
+.notice{border-radius:var(--r-m);padding:var(--s4);background:var(--retry-bg);color:var(--retry);border:2px dashed currentColor}
+.notice::before{content:"↻ "} .done{color:var(--success)} .done::before{content:"✓ "}
+.stack{display:grid;gap:var(--s4)} .row{display:flex;flex-wrap:wrap;gap:var(--s3)}
+.page{max-width:60rem;margin:0 auto;padding:var(--s5)}

@@ -1,0 +1,45 @@
+// Interface language in the real app (web/index.html): switching, persistence, right-to-left layout. Headless Chromium only.
+let chromium;try{({chromium}=require('playwright'))}catch(e){({chromium}=require(process.env.PLAYWRIGHT_PATH||'/home/claude/.npm-global/lib/node_modules/playwright'))}
+let pass=0,fail=0;const ok=(n,c)=>{(c?pass++:fail++);console.log((c?'PASS ':'FAIL ')+n)};
+(async()=>{
+const {startServer}=await import('../scripts/serve.mjs');const {STRINGS}=await import('../src/i18n/strings.js');
+const srv=await startServer(0);const b=await chromium.launch();const errs=[];
+const ctx=await b.newContext({viewport:{width:360,height:800},hasTouch:true,serviceWorkers:'block'});const pg=await ctx.newPage();
+pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errs.push(m.text())});
+const external=[];pg.on('request',r=>{if(!r.url().startsWith(srv.url)&&!r.url().startsWith('data:'))external.push(r.url())});
+await pg.route(/fonts\.(googleapis|gstatic)\.com/,r=>r.abort());
+const URLP=srv.url+'/web/index.html';
+const gate=async()=>{await pg.click('.tab[data-go=parent]');await pg.waitForSelector('#gateForm');
+  const q=(await pg.textContent('label[for=ga]')).match(/(\d+) \+ (\d+)/);await pg.fill('#ga',String(+q[1]+ +q[2]));await pg.click('#gateForm [type=submit]');await pg.waitForSelector('.meter')};
+const pickUi=async(native)=>{await pg.locator('label.chip:has(input[name=ui])',{hasText:native}).click()};
+const tabs=()=>pg.$$eval('.tab span',e=>e.map(x=>x.textContent));
+const noScroll=()=>pg.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth);
+const next=()=>pg.click('#setup [type=submit]');
+await pg.goto(URLP);await pg.waitForSelector('#setup');await next();await next();await pg.fill('#nm','Mira');await next();await next();await next();await pg.waitForSelector('.tile');
+ok('default interface is English, ltr',await pg.evaluate(()=>[document.documentElement.lang,document.documentElement.dir].join())==='en,ltr');
+await gate();
+ok('settings offer the four interface languages',await pg.locator('input[name=ui]').count()===4);
+await pickUi('العربية');await pg.waitForFunction(()=>document.documentElement.dir==='rtl');
+ok('Arabic sets lang=ar and dir=rtl on the page',await pg.evaluate(()=>[document.documentElement.lang,document.documentElement.dir].join())==='ar,rtl');
+ok('bottom tabs are in Arabic',JSON.stringify(await tabs())===JSON.stringify([STRINGS.ar['nav.learn'],STRINGS.ar['nav.play'],STRINGS.ar['nav.parent']]));
+const xs=await pg.$$eval('.tab',e=>e.map(x=>x.getBoundingClientRect().x));
+ok('tab order is mirrored: Learn sits to the right of Grown-ups',xs[0]>xs[2]);
+ok('no sideways scrolling on the parent page in Arabic (360 px)',await noScroll());
+await pg.click('.tab[data-go=home]');await pg.waitForSelector('.tile');
+ok('home heading for revision is Arabic',(await pg.textContent('#pt'))===STRINGS.ar['rev.title']);
+ok('English letters keep their own left-to-right grid inside an Arabic interface',await pg.locator('.tiles').first().getAttribute('dir')==='ltr');
+ok('no sideways scrolling on home in Arabic (360 px)',await noScroll());
+await pg.screenshot({path:'/tmp/i18n-ar-home.png'});
+await pg.reload();await pg.waitForSelector('.tile');
+ok('Arabic choice survives a reload',await pg.evaluate(()=>document.documentElement.dir)==='rtl'&&(await tabs())[0]===STRINGS.ar['nav.learn']);
+await gate();await pickUi('తెలుగు');await pg.waitForFunction(()=>document.documentElement.lang==='te');
+ok('Telugu interface: lang=te, ltr, tabs in Telugu',await pg.evaluate(()=>document.documentElement.dir)==='ltr'&&JSON.stringify(await tabs())===JSON.stringify([STRINGS.te['nav.learn'],STRINGS.te['nav.play'],STRINGS.te['nav.parent']]));
+await pickUi('हिन्दी');await pg.waitForFunction(()=>document.documentElement.lang==='hi');
+ok('Hindi interface: tabs in Hindi',(await tabs())[1]===STRINGS.hi['nav.play']);
+await pickUi('English');await pg.waitForFunction(()=>document.documentElement.lang==='en');
+ok('back to English: ltr and original tab names',await pg.evaluate(()=>document.documentElement.dir)==='ltr'&&JSON.stringify(await tabs())===JSON.stringify(['Learn','Play','Grown-ups']));
+const saved=await pg.evaluate(()=>Object.keys(localStorage).map(k=>localStorage.getItem(k)).join('|'));
+ok('the interface language is stored on the device with no name or account added',/"ui":"en"/.test(saved));
+ok('no network requests leave the app',external.length===0);if(external.length)console.log(external);
+ok('no page errors',errs.length===0);if(errs.length)console.log(errs);
+console.log(`\n${pass} passed, ${fail} failed`);await b.close();srv.server.close();process.exit(fail?1:0)})().catch(e=>{console.error('HARNESS ERROR',e.message);process.exit(2)});

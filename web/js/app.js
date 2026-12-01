@@ -1,0 +1,101 @@
+// ABC LY web app: start-up, routing and events. Screens are in ./screens; learning rules are in ../../src.
+import { app, view, T, persist, go, today, activeProfile, applyTheme, applyUi, cleanup, CODES, UI_LANGS, ic } from './core.js';
+import { load } from '../../src/progress/store.js';
+import { validateLanguage } from '../../src/content/validate.js';
+import { validateWords } from '../../src/content/words.js';
+import { isApproved, frameMatches } from '../../src/engine/strokes.js';
+import { addSeconds } from '../../src/progress/activity.js';
+import { timeUp } from '../../src/controls/controls.js';
+import { loadClipIndex } from './audio.js';
+import * as onboarding from './screens/onboarding.js';
+import * as home from './screens/home.js';
+import * as lesson from './screens/lesson.js';
+import * as play from './screens/play.js';
+import * as rewards from './screens/rewards.js';
+import * as gate from './screens/gate.js';
+import * as parent from './screens/parent.js';
+import { lipi } from './art/mascot.js';
+
+const ROUTES = {
+  welcome: () => onboarding.openOnboarding(false), add: () => onboarding.openOnboarding(true), home: home.vHome, letter: lesson.vLetter,
+  play: play.vPlay, rewards: rewards.vRewards, gate: gate.vGate, parent: parent.vParent, break: gate.vBreak,
+};
+const CHILD_ROUTES = ['home', 'letter', 'play', 'rewards'];
+const routeName = () => { const r = location.hash.slice(1); return ROUTES[r] ? r : 'home'; };
+
+function route() {
+  const r = routeName(), p = activeProfile(app.S);
+  if (!p && r !== 'welcome') return go('welcome');
+  // "add" is part of the grown-up area, so passing the gate carries over to it.
+  if (r !== 'parent' && r !== 'gate' && r !== 'add') { app.ui.gate = false; app.ui.forgot = false; app.ui.voiceOpen = false; app.ui.voiceMsg = ''; app.ui.importMsg = null; app.ui.editOpen = false; app.ui.confirm = ''; app.ui.rec?.stop(); }
+  if (r !== 'welcome' && r !== 'add') app.ui.ob = null;
+  if (r === 'add' && !app.ui.gate) return go('gate'); // adding a child is a grown-up task
+  if (r === 'parent' && !app.ui.gate) return go('gate');
+  if (p && CHILD_ROUTES.includes(r) && timeUp(app.S, p.id, today())) return go('break');
+  ROUTES[r]();
+}
+app.route = route;
+
+// ---------- boot ----------
+const topbar = '<header class="topbar"><div class="brand"><img src="assets/logo.svg" alt=""><span dir="ltr">ABC LY</span></div></header>';
+const optional = async url => { try { const r = await fetch(url); return r.ok ? await r.json() : null; } catch { return null; } };
+async function boot() {
+  app.S = load(localStorage); applyTheme(); applyUi();
+  view.innerHTML = `${topbar}<main class="content loading" aria-busy="true">${lipi('think')}<p class="caption" role="status">${T('load.busy')}</p><div class="tiles">${'<div class="skeleton sk-tile"></div>'.repeat(12)}</div></main>`;
+  try {
+    const all = await Promise.all(CODES.map(async c => { const r = await fetch(`../content/${c}.json`); if (!r.ok) throw new Error(c); return r.json(); }));
+    for (const l of all) { const e = validateLanguage(l); if (e.length) throw new Error(e[0]); app.LANGS[l.code] = l; }
+  } catch {
+    view.innerHTML = `${topbar}<main class="content"><section class="hero">${lipi('think')}<h1>${T('err.loadTitle')}</h1><p class="lede">${T('err.loadBody')}</p><div><button class="btn" data-act="retry">${ic('refresh')}${T('act.retry')}</button></div></section></main>`; return;
+  }
+  // Extras: lessons still work if these are missing. Stroke data is used only when it carries a valid approval.
+  await Promise.all(CODES.map(async c => {
+    const [w, s] = await Promise.all([optional(`../content/words/${c}.json`), optional(`../content/strokes/${c}.json`)]);
+    if (w && validateWords(app.LANGS[c], w).length === 0) app.WORDS[c] = w;
+    app.STROKES[c] = new Map((Array.isArray(s?.strokeSets) ? s.strokeSets : []).filter(x => isApproved(x) && frameMatches(x, app.LANGS[c])).map(x => [x.char, x]));
+  }));
+  await loadClipIndex();
+  if ('speechSynthesis' in window) speechSynthesis.getVoices();
+  route();
+  startClock();
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is optional */ });
+}
+// Counts practice time only while a learning screen is visible and someone has touched it recently.
+export const TICK = 5, IDLE_MS = 90_000;
+let lastInput = Date.now(), clock;
+function startClock() {
+  clearInterval(clock);
+  clock = setInterval(() => {
+    const p = app.S && activeProfile(app.S), r = routeName();
+    if (!p || !CHILD_ROUTES.includes(r) || document.visibilityState !== 'visible' || Date.now() - lastInput > IDLE_MS) return;
+    addSeconds(app.S, p.id, today(), TICK); persist();
+    if (timeUp(app.S, p.id, today())) go('break');
+  }, TICK * 1000);
+}
+for (const e of ['pointerdown', 'pointermove', 'keydown']) addEventListener(e, () => { lastInput = Date.now(); }, { passive: true });
+
+// ---------- events ----------
+const screens = [onboarding, home, lesson, play, gate, parent];
+const merge = key => Object.assign({}, ...screens.map(m => m[key] ?? {}));
+const actions = merge('actions'), submits = merge('submits');
+// "who" appears on home and the break screen; "erase" in a lesson is the rubber, "erase-all" wipes the device.
+const changes = merge('changes');
+view.addEventListener('click', e => {
+  const b = e.target.closest('[data-go],[data-act]'); if (!b || b.disabled) return;
+  if (b.dataset.go === 'play') app.ui.game = null; // the Play button always opens the list of games
+  if (b.dataset.go) return go(b.dataset.go);
+  if (b.dataset.act === 'retry') return boot();
+  actions[b.dataset.act]?.(b, e);
+});
+view.addEventListener('change', e => {
+  const t = e.target;
+  if (t.name === 'ui' && !view.querySelector('.panel')) { // first-run app language chooser
+    if (!UI_LANGS.includes(t.value)) return;
+    app.S.prefs.ui = t.value; applyUi(); persist(); route(); return view.querySelector('#uipick')?.focus();
+  }
+  changes[t.name]?.(t);
+});
+view.addEventListener('submit', e => { e.preventDefault(); submits[e.target.id]?.(e.target); });
+addEventListener('hashchange', () => { cleanup(); if (app.S && Object.keys(app.LANGS).length === CODES.length) route(); });
+window.__t = { state: () => app.S, game: () => app.ui.game };
+boot();

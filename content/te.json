@@ -1,0 +1,93 @@
+{
+ "code": "te",
+ "name": "Telugu",
+ "nativeName": "తెలుగు",
+ "speechLang": "te",
+ "scriptType": "abugida",
+ "scriptNote": "Telugu, an abugida",
+ "direction": "ltr",
+ "font": "Noto Sans Telugu",
+ "note": "Conjuncts such as క్ష are listed separately from basic letters. Curriculum counts vary; this grouping needs educator review.",
+ "contentVersion": "0.1.0",
+ "educatorReviewed": false,
+ "capabilities": {
+  "glyphTracing": true,
+  "strokeData": false,
+  "audio": "device-tts-unverified",
+  "evaluation": "coverage-only"
+ },
+ "groups": [
+  {
+   "title": "అచ్చులు · Vowels",
+   "characters": [
+    "అ",
+    "ఆ",
+    "ఇ",
+    "ఈ",
+    "ఉ",
+    "ఊ",
+    "ఋ",
+    "ౠ",
+    "ఎ",
+    "ఏ",
+    "ఐ",
+    "ఒ",
+    "ఓ",
+    "ఔ"
+   ]
+  },
+  {
+   "title": "అం అః · Vowel + sign",
+   "characters": [
+    "అం",
+    "అః"
+   ]
+  },
+  {
+   "title": "హల్లులు · Consonants",
+   "characters": [
+    "క",
+    "ఖ",
+    "గ",
+    "ఘ",
+    "ఙ",
+    "చ",
+    "ఛ",
+    "జ",
+    "ఝ",
+    "ఞ",
+    "ట",
+    "ఠ",
+    "డ",
+    "ఢ",
+    "ణ",
+    "త",
+    "థ",
+    "ద",
+    "ధ",
+    "న",
+    "ప",
+    "ఫ",
+    "బ",
+    "భ",
+    "మ",
+    "య",
+    "ర",
+    "ల",
+    "వ",
+    "శ",
+    "ష",
+    "స",
+    "హ",
+    "ళ",
+    "ఱ"
+   ]
+  },
+  {
+   "title": "Conjunct (compound)",
+   "characters": [
+    "క్ష"
+   ]
+  }
+ ]
+}

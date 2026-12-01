@@ -1,0 +1,7 @@
+{
+  "note": "Review status of the interface translations. A language is only 'native-reviewed' when a named native speaker and a date are recorded here; nothing else may claim it.",
+  "te": { "status": "draft", "writtenBy": "AI model", "reviewer": null, "reviewedOn": null, "checklist": "docs/I18N_REVIEW.md" },
+  "hi": { "status": "draft", "writtenBy": "AI model", "reviewer": null, "reviewedOn": null, "checklist": "docs/I18N_REVIEW.md" },
+  "ar": { "status": "draft", "writtenBy": "AI model", "reviewer": null, "reviewedOn": null, "checklist": "docs/I18N_REVIEW.md" },
+  "en": { "status": "source", "writtenBy": "developer", "reviewer": null, "reviewedOn": null, "checklist": null }
+}

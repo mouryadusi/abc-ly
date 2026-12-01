@@ -1,0 +1,110 @@
+{
+ "language": "en",
+ "status": "draft",
+ "writtenBy": "AI model",
+ "reviewer": null,
+ "reviewedOn": null,
+ "note": "English example words are drafts. A teacher who reads English must check each word, picture and letter pairing before release.",
+ "words": {
+  "A": {
+   "word": "Apple",
+   "pic": "🍎"
+  },
+  "B": {
+   "word": "Ball",
+   "pic": "⚽"
+  },
+  "C": {
+   "word": "Cat",
+   "pic": "🐱"
+  },
+  "D": {
+   "word": "Dog",
+   "pic": "🐶"
+  },
+  "E": {
+   "word": "Elephant",
+   "pic": "🐘"
+  },
+  "F": {
+   "word": "Fish",
+   "pic": "🐟"
+  },
+  "G": {
+   "word": "Grapes",
+   "pic": "🍇"
+  },
+  "H": {
+   "word": "Hat",
+   "pic": "🎩"
+  },
+  "I": {
+   "word": "Ice cream",
+   "pic": "🍦"
+  },
+  "J": {
+   "word": "Juice",
+   "pic": "🧃"
+  },
+  "K": {
+   "word": "Kite",
+   "pic": "🪁"
+  },
+  "L": {
+   "word": "Lion",
+   "pic": "🦁"
+  },
+  "M": {
+   "word": "Moon",
+   "pic": "🌙"
+  },
+  "N": {
+   "word": "Nose",
+   "pic": "👃"
+  },
+  "O": {
+   "word": "Orange",
+   "pic": "🍊"
+  },
+  "P": {
+   "word": "Panda",
+   "pic": "🐼"
+  },
+  "Q": {
+   "word": "Queen",
+   "pic": "👸"
+  },
+  "R": {
+   "word": "Rainbow",
+   "pic": "🌈"
+  },
+  "S": {
+   "word": "Sun",
+   "pic": "☀️"
+  },
+  "T": {
+   "word": "Tree",
+   "pic": "🌳"
+  },
+  "U": {
+   "word": "Umbrella",
+   "pic": "☂️"
+  },
+  "V": {
+   "word": "Violin",
+   "pic": "🎻"
+  },
+  "W": {
+   "word": "Whale",
+   "pic": "🐋"
+  },
+  "Y": {
+   "word": "Yo-yo",
+   "pic": "🪀"
+  },
+  "Z": {
+   "word": "Zebra",
+   "pic": "🦓"
+  }
+ }
+}

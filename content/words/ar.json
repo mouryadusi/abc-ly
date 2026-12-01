@@ -1,0 +1,117 @@
+{
+ "language": "ar",
+ "status": "draft",
+ "writtenBy": "AI model",
+ "reviewer": null,
+ "reviewedOn": null,
+ "note": "Arabic example words are drafts. A teacher who reads Arabic must check each word, picture and letter pairing before release.",
+ "words": {
+  "ب": {
+   "word": "بطة",
+   "pic": "🦆"
+  },
+  "ت": {
+   "word": "تفاحة",
+   "pic": "🍎"
+  },
+  "ث": {
+   "word": "ثعلب",
+   "pic": "🦊"
+  },
+  "ج": {
+   "word": "جمل",
+   "pic": "🐪"
+  },
+  "ح": {
+   "word": "حصان",
+   "pic": "🐎"
+  },
+  "خ": {
+   "word": "خروف",
+   "pic": "🐑"
+  },
+  "د": {
+   "word": "دب",
+   "pic": "🐻"
+  },
+  "ذ": {
+   "word": "ذرة",
+   "pic": "🌽"
+  },
+  "ر": {
+   "word": "رمان"
+  },
+  "ز": {
+   "word": "زرافة",
+   "pic": "🦒"
+  },
+  "س": {
+   "word": "سمكة",
+   "pic": "🐟"
+  },
+  "ش": {
+   "word": "شمس",
+   "pic": "☀️"
+  },
+  "ص": {
+   "word": "صاروخ",
+   "pic": "🚀"
+  },
+  "ض": {
+   "word": "ضفدع",
+   "pic": "🐸"
+  },
+  "ط": {
+   "word": "طائرة",
+   "pic": "✈️"
+  },
+  "ظ": {
+   "word": "ظرف",
+   "pic": "✉️"
+  },
+  "ع": {
+   "word": "عنب",
+   "pic": "🍇"
+  },
+  "غ": {
+   "word": "غزال",
+   "pic": "🦌"
+  },
+  "ف": {
+   "word": "فيل",
+   "pic": "🐘"
+  },
+  "ق": {
+   "word": "قمر",
+   "pic": "🌙"
+  },
+  "ك": {
+   "word": "كتاب",
+   "pic": "📖"
+  },
+  "ل": {
+   "word": "ليمون",
+   "pic": "🍋"
+  },
+  "م": {
+   "word": "موز",
+   "pic": "🍌"
+  },
+  "ن": {
+   "word": "نحلة",
+   "pic": "🐝"
+  },
+  "ه": {
+   "word": "هلال",
+   "pic": "🌙"
+  },
+  "و": {
+   "word": "وردة",
+   "pic": "🌹"
+  },
+  "ي": {
+   "word": "يد",
+   "pic": "✋"
+  }
+ }
+}
