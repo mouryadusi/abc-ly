@@ -1,0 +1,54 @@
+{
+ "code": "ar",
+ "name": "Arabic",
+ "nativeName": "العربية",
+ "speechLang": "ar",
+ "scriptType": "abjad",
+ "scriptNote": "Arabic, an abjad, right to left",
+ "direction": "rtl",
+ "font": "Noto Naskh Arabic",
+ "note": "Letters change shape by position in a word. Only the stand-alone form is shown here; positional forms are not yet taught.",
+ "contentVersion": "0.1.0",
+ "educatorReviewed": false,
+ "capabilities": {
+  "glyphTracing": true,
+  "strokeData": false,
+  "audio": "device-tts-unverified",
+  "evaluation": "coverage-only"
+ },
+ "groups": [
+  {
+   "title": "الحروف · Letters",
+   "characters": [
+    "ا",
+    "ب",
+    "ت",
+    "ث",
+    "ج",
+    "ح",
+    "خ",
+    "د",
+    "ذ",
+    "ر",
+    "ز",
+    "س",
+    "ش",
+    "ص",
+    "ض",
+    "ط",
+    "ظ",
+    "ع",
+    "غ",
+    "ف",
+    "ق",
+    "ك",
+    "ل",
+    "م",
+    "ن",
+    "ه",
+    "و",
+    "ي"
+   ]
+  }
+ ]
+}

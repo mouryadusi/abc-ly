@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABC LY stroke authoring tool</title>
+<style>
+:root{--bg:#fbf8f3;--ink:#1d2433;--mute:#5d6577;--line:#d9d3c7;--card:#fff;--acc:#1f6f5c;--bad:#a3322b;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#15181f;--ink:#eef0f5;--mute:#a4abbb;--line:#363c4a;--card:#1d222c;--acc:#5fc7ab;--bad:#ff8b82}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;padding:20px;max-width:960px;margin-inline:auto}
+h1{font-size:24px;margin:0 0 4px}p{color:var(--mute);margin:4px 0 12px}.row{display:flex;gap:20px;flex-wrap:wrap}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px}label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+button{font:inherit;min-height:44px;padding:0 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+canvas{touch-action:none;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;max-width:100%}#err{color:var(--bad);min-height:1.5em}
+</style></head><body>
+<h1>Stroke authoring tool</h1>
+<p>For a Telugu teacher or other educator. Draw each stroke in the correct order and direction over the faint letter. Export only works when a citable reference and your name are filled in. Drawings are not saved anywhere until you copy the result into <code>content/strokes/&lt;lang&gt;.json</code>.</p>
+<div class="row"><div class="card"><canvas id="cv" width="400" height="400" aria-label="Drawing area"></canvas>
+<div class="tools"><button id="undo">Undo last stroke</button><button id="clear">Clear</button></div><p id="count">0 strokes</p></div>
+<div class="card" style="flex:1;min-width:280px">
+<label for="ch">Character (one letter or sign)</label><input id="ch" value="అ" maxlength="4">
+<label for="wr">Writing direction</label><select id="wr"><option>ltr</option><option>rtl</option></select>
+<label for="ref">Reference (book, edition, page or URL)</label><input id="ref">
+<label for="by">Reviewed by (educator's name)</label><input id="by">
+<div class="tools"><button class="go" id="exp">Export stroke set</button></div><p id="err" role="alert"></p>
+<label for="out">Result</label><textarea id="out" rows="7" readonly></textarea></div></div>
+<script>
+// NOTE: the checks below mirror src/engine/strokes.js validateStrokeSet for early feedback only.
+// The real gate is `npm run strokes:check`, which uses the canonical validator.
+const cv=document.getElementById('cv'),g=cv.getContext('2d'),$=id=>document.getElementById(id);let strokes=[],cur=null;
+const W=cv.width,pt=e=>{const r=cv.getBoundingClientRect();return[Math.min(100,Math.max(0,(e.clientX-r.left)/r.width*100)),Math.min(100,Math.max(0,(e.clientY-r.top)/r.height*100))]};
+function draw(){g.clearRect(0,0,W,W);g.fillStyle=getComputedStyle(document.body).color;g.globalAlpha=.12;g.font=`${W*.8}px "Noto Sans Telugu","Noto Sans",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText($('ch').value.normalize('NFC'),W/2,W/2);g.globalAlpha=1;
+ [...strokes,...(cur?[cur]:[])].forEach((s,i)=>{g.strokeStyle='#1f6f5c';g.lineWidth=5;g.lineCap='round';g.lineJoin='round';g.beginPath();s.forEach((p,j)=>j?g.lineTo(p[0]*W/100,p[1]*W/100):g.moveTo(p[0]*W/100,p[1]*W/100));g.stroke();
+  g.fillStyle='#a3322b';g.font='bold 16px system-ui';g.textAlign='left';g.fillText(String(i+1),s[0][0]*W/100+6,s[0][1]*W/100-6)});$('count').textContent=`${strokes.length} stroke${strokes.length==1?'':'s'}`}
+function resample(p,n=24){const L=[0];for(let i=1;i<p.length;i++)L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));const T=L[L.length-1];if(!T)return null;const o=[];let j=0;for(let k=0;k<n;k++){const t=T*k/(n-1);while(j<p.length-2&&L[j+1]<t)j++;const f=(t-L[j])/((L[j+1]-L[j])||1);o.push([+(p[j][0]+(p[j+1][0]-p[j][0])*f).toFixed(1),+(p[j][1]+(p[j+1][1]-p[j][1])*f).toFixed(1)])}return o}
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);cur=[pt(e)];draw()};cv.onpointermove=e=>{if(cur){cur.push(pt(e));draw()}};
+cv.onpointerup=cv.onpointercancel=()=>{if(cur&&cur.length>=2){const r=resample(cur);if(r)strokes.push(r)}cur=null;draw()};
+$('undo').onclick=()=>{strokes.pop();draw()};$('clear').onclick=()=>{strokes=[];$('out').value='';draw()};$('ch').oninput=draw;
+$('exp').onclick=()=>{const c=$('ch').value.normalize('NFC').trim(),e=[];
+ if(!c)e.push('Enter the character.');if(!strokes.length)e.push('Draw at least one stroke.');
+ if(!$('ref').value.trim())e.push('A reference is required.');if(!$('by').value.trim())e.push("The reviewer's name is required.");
+ $('err').textContent=e.join(' ');if(e.length){$('out').value='';return}
+ $('out').value=JSON.stringify({char:c,writing:$('wr').value,source:{kind:'authored',reference:$('ref').value.trim(),reviewedBy:$('by').value.trim()},strokes:strokes.map((p,i)=>({order:i+1,points:p}))},null,1)};
+draw();
+</script></body></html>

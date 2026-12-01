@@ -1,0 +1,77 @@
+{
+ "code": "hi",
+ "name": "Hindi",
+ "nativeName": "हिन्दी",
+ "speechLang": "hi",
+ "scriptType": "abugida",
+ "scriptNote": "Devanagari, an abugida",
+ "direction": "ltr",
+ "font": "Noto Sans Devanagari",
+ "note": "Vowels (swar) and consonants (vyanjan).",
+ "contentVersion": "0.1.0",
+ "educatorReviewed": false,
+ "capabilities": {
+  "glyphTracing": true,
+  "strokeData": false,
+  "audio": "device-tts-unverified",
+  "evaluation": "coverage-only"
+ },
+ "groups": [
+  {
+   "title": "स्वर · Vowels",
+   "characters": [
+    "अ",
+    "आ",
+    "इ",
+    "ई",
+    "उ",
+    "ऊ",
+    "ऋ",
+    "ए",
+    "ऐ",
+    "ओ",
+    "औ",
+    "अं",
+    "अः"
+   ]
+  },
+  {
+   "title": "व्यंजन · Consonants",
+   "characters": [
+    "क",
+    "ख",
+    "ग",
+    "घ",
+    "ङ",
+    "च",
+    "छ",
+    "ज",
+    "झ",
+    "ञ",
+    "ट",
+    "ठ",
+    "ड",
+    "ढ",
+    "ण",
+    "त",
+    "थ",
+    "द",
+    "ध",
+    "न",
+    "प",
+    "फ",
+    "ब",
+    "भ",
+    "म",
+    "य",
+    "र",
+    "ल",
+    "व",
+    "श",
+    "ष",
+    "स",
+    "ह"
+   ]
+  }
+ ]
+}

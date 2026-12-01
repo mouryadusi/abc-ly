@@ -1,0 +1,17 @@
+{
+ "name": "abc-ly",
+ "version": "0.3.0",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "build:content": "node scripts/extract-from-prototype.mjs",
+  "test": "node --test test/*.test.mjs",
+  "coverage": "node scripts/coverage.mjs",
+  "strokes:check": "node scripts/stroke-check.mjs",
+  "strokes:queue": "node scripts/review-queue.mjs te",
+  "test:e2e": "node test/prototype.e2e.cjs && node test/author.e2e.cjs && node test/ds.e2e.cjs && node test/app.e2e.cjs && node test/i18n.e2e.cjs && node test/i18n-screens.e2e.cjs"
+ },
+ "engines": {
+  "node": ">=18"
+ }
+}

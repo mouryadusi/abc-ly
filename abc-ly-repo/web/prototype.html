@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ABC LY</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;800&family=Noto+Sans+Telugu:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&family=Noto+Naskh+Arabic:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#faf6ee;--card:#fff;--ink:#1f1b16;--mute:#6b645a;--line:#e6dfd2;--accent:#e4572e;--teal:#1f7a6d;--sun:#f2b632;--guide:#c9bfae;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171410;--card:#221e19;--ink:#f3ede2;--mute:#a79f91;--line:#3a342b;--accent:#ff7a52;--teal:#4fc3b1;--sun:#f5c556;--guide:#5a5246;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171410;--card:#221e19;--ink:#f3ede2;--mute:#a79f91;--line:#3a342b;--accent:#ff7a52;--teal:#4fc3b1;--sun:#f5c556;--guide:#5a5246;color-scheme:dark}
+*{box-sizing:inherit}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;max-width:960px;margin:auto}
+.brand{font:800 28px Fraunces,Georgia,serif;letter-spacing:-.02em}.brand b{color:var(--accent)}
+nav{display:flex;gap:6px}
+button{font:inherit;color:inherit;cursor:pointer}
+.tab,.chip,.tool{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:10px 16px;min-height:44px}
+.tab[aria-pressed="true"],.chip[aria-pressed="true"],.tool[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tool.go{background:var(--teal);color:#fff;border-color:var(--teal);font-weight:600}
+main{max-width:960px;margin:auto;padding:0 20px 56px}
+h1{font:800 clamp(30px,6vw,52px)/1.05 Fraunces,Georgia,serif;letter-spacing:-.03em;margin:8px 0 6px}
+h2{font:600 20px Fraunces,Georgia,serif;margin:28px 0 10px}
+.sub{color:var(--mute);max-width:60ch}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px}
+.ch{position:relative;aspect-ratio:1;border:1.5px solid var(--line);background:var(--card);border-radius:18px;font-size:34px;font-weight:700}
+.ch:hover{border-color:var(--accent)}
+.ch i{position:absolute;right:7px;top:4px;font:600 11px Inter;font-style:normal;color:var(--teal)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:24px;padding:20px}
+.stagebar{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.stagebox{position:relative;width:min(100%,480px);aspect-ratio:1;margin:12px auto;background:var(--card);border:2px solid var(--line);border-radius:24px;overflow:hidden;touch-action:none}
+.stagebox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.fb{min-height:3em;text-align:center;margin:12px auto;max-width:52ch;font-weight:600}
+.big{font-size:clamp(90px,24vw,160px);line-height:1.1;text-align:center}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.bar{height:12px;border-radius:99px;background:var(--line);overflow:hidden}.bar>span{display:block;height:100%;background:var(--teal)}
+.stat{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;margin:8px 0}
+details{margin-top:32px;color:var(--mute)}summary{cursor:pointer;font-weight:600;color:var(--ink)}
+.hidden{display:none}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){.ch,.tab,.chip{transition:transform .12s}.ch:active{transform:scale(.96)}}
+</style>
+</head>
+<body>
+<header><div class="brand">ABC <b>LY</b></div>
+<nav><button class="tab" id="tLearn" aria-pressed="true">Learn</button><button class="tab" id="tPlay" aria-pressed="false">Play</button><button class="tab" id="tParent" aria-pressed="false">Parent</button></nav></header>
+<main>
+<section id="home">
+<h1>One app. Every language. Every letter.</h1>
+<p class="sub">Choose a language, tap a letter, then listen, trace, write with a guide and write from memory.</p>
+<div class="chips" id="langs" role="group" aria-label="Choose a language"></div>
+<p class="sub" id="langMeta"></p>
+<div id="rev"></div>
+<div id="groups"></div>
+</section>
+
+<section id="detail" class="hidden">
+<div class="row"><button class="tool" id="back">← All letters</button>
+<div><button class="tool" id="prev" aria-label="Previous letter">‹</button> <button class="tool" id="next" aria-label="Next letter">›</button></div></div>
+<div class="stagebar" role="group" aria-label="Learning stage">
+<button class="chip" data-s="0" aria-pressed="true">1 · Discover</button>
+<button class="chip" data-s="1" aria-pressed="false">2 · Trace</button>
+<button class="chip" data-s="2" aria-pressed="false">3 · Guided</button>
+<button class="chip" data-s="3" aria-pressed="false">4 · From memory</button></div>
+<div class="card">
+<div id="discover"><div class="big" id="bigCh"></div>
+<div class="tools"><button class="tool go" id="say">▶ Listen</button><button class="tool" id="slow" aria-pressed="false">Slow</button></div>
+<p class="fb" id="sayFb" aria-live="polite"></p></div>
+<div id="write" class="hidden">
+<p class="sub" id="instr" style="text-align:center;margin:0 auto"></p>
+<div class="stagebox" id="box"><canvas id="guide" aria-hidden="true"></canvas><canvas id="ink" role="img" aria-label="Writing area. Draw with finger, stylus or mouse."></canvas></div>
+<div class="tools">
+<button class="tool" id="undo">Undo</button><button class="tool" id="redo">Redo</button>
+<button class="tool" id="eraser" aria-pressed="false">Eraser</button><button class="tool" id="clear">Clear</button>
+<button class="tool go" id="check">Check</button></div>
+<p class="fb" id="fb" aria-live="polite"></p>
+<div class="tools hidden" id="selfrate"><button class="tool go" id="yes">I wrote it ✓</button><button class="tool" id="again">Try again</button></div>
+</div></div>
+</section>
+
+<section id="play" class="hidden"><h1>Find the missing letter</h1><p class="sub" id="pSub"></p>
+<div class="card"><div class="chips" id="pSeq" style="justify-content:center;font-size:40px"></div><div class="tools" id="pOpts" style="justify-content:center"></div><p class="fb" id="pFb" aria-live="polite"></p><div class="tools"><button class="tool go" id="pNext">Next puzzle</button></div><p class="sub" id="pScore"></p></div></section>
+<section id="gate" class="hidden"><h1>Grown-ups only</h1><p class="sub">Solve this to open the parent area. It is a simple gate to keep young children out, not a security feature.</p>
+<div class="card"><p id="gq" style="font-size:24px;margin:0 0 10px"></p><input id="ga" inputmode="numeric" aria-label="Answer" style="font:inherit;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);width:8em"> <button class="tool go" id="gb">Open</button><p class="fb" id="gf" aria-live="polite"></p></div></section>
+<section id="parent" class="hidden"><h1>Progress</h1>
+<p class="sub">Mastered means: traced and guided checks passed, and writing from memory confirmed on two separate attempts. Finishing one activity is not mastery.</p>
+<div id="stats"></div>
+<p><button class="tool" id="reset">Delete progress on this device</button></p></section>
+
+<details><summary>What this prototype is, and is not</summary>
+<p><b>Working:</b> four language datasets kept apart from the code (Telugu, Hindi, English, Arabic with right-to-left), pointer-event drawing for finger, stylus and mouse, undo, redo, eraser, clear, resize-safe strokes, and shape checks for stages 2 and 3 (how much of the letter you covered, and how much ink strayed). Progress is saved only in this browser.</p>
+<p><b>Not built yet:</b> stroke-order checking and animated stroke demos (needs authored stroke data per character; none is invented here), recognition of free handwriting (stage 4 is self-confirmed, not machine-graded), verified native-speaker audio (the Listen button uses your device’s voice, which may be missing or inaccurate), accounts, child profiles, subscriptions, offline packs, admin tools. Telugu groups follow the list supplied; the traditional count and regional curricula still need review by a Telugu educator. Untested on real iPhones, iPads and Android devices.</p><p><b>Added in this version:</b> spaced revision (a letter you pass returns after 1, 3, 7, 14, then 30 days; a miss brings it back today), a find-the-missing-letter game, and a parent gate. The gate is a child-deterrent only. The game is recognition practice and does not count towards mastery. Existing saved progress is kept as is.</p></details>
+</main>
+<script type="module">
+import {grade,dueList as dueFrom} from "../src/learning/srs.js";
+import {makePuzzle} from "../src/learning/puzzle.js";
+// ---- Language data (separate from logic) ----
+const LANGS={
+te:{name:"Telugu",native:"తెలుగు",voice:"te",script:"Telugu, an abugida",dir:"ltr",font:"'Noto Sans Telugu'",
+ note:"Conjuncts such as క్ష are listed separately from basic letters. Curriculum counts vary; this grouping needs educator review.",
+ groups:[{t:"అచ్చులు · Vowels",c:"అ ఆ ఇ ఈ ఉ ఊ ఋ ౠ ఎ ఏ ఐ ఒ ఓ ఔ"},{t:"అం అః · Vowel + sign",c:"అం అః"},
+ {t:"హల్లులు · Consonants",c:"క ఖ గ ఘ ఙ చ ఛ జ ఝ ఞ ట ఠ డ ఢ ణ త థ ద ధ న ప ఫ బ భ మ య ర ల వ శ ష స హ ళ ఱ"},{t:"Conjunct (compound)",c:"క్ష"}]},
+hi:{name:"Hindi",native:"हिन्दी",voice:"hi",script:"Devanagari, an abugida",dir:"ltr",font:"'Noto Sans Devanagari'",
+ note:"Vowels (swar) and consonants (vyanjan).",
+ groups:[{t:"स्वर · Vowels",c:"अ आ इ ई उ ऊ ऋ ए ऐ ओ औ अं अः"},{t:"व्यंजन · Consonants",c:"क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह"}]},
+en:{name:"English",native:"English",voice:"en",script:"Latin, an alphabet",dir:"ltr",font:"Inter",
+ note:"Uppercase and lowercase are separate sets.",
+ groups:[{t:"Uppercase",c:"A B C D E F G H I J K L M N O P Q R S T U V W X Y Z"},{t:"Lowercase",c:"a b c d e f g h i j k l m n o p q r s t u v w x y z"}]},
+ar:{name:"Arabic",native:"العربية",voice:"ar",script:"Arabic, an abjad, right to left",dir:"rtl",font:"'Noto Naskh Arabic'",
+ note:"Letters change shape by position in a word. Only the stand-alone form is shown here; positional forms are not yet taught.",
+ groups:[{t:"الحروف · Letters",c:"ا ب ت ث ج ح خ د ذ ر ز س ش ص ض ط ظ ع غ ف ق ك ل م ن ه و ي"}]}
+};
+Object.values(LANGS).forEach(l=>l.groups.forEach(g=>g.chars=g.c.split(" ")));
+const STAGES=["discover","trace","guided","memory"];
+const INSTR=["","Trace over the dotted letter with your finger, pencil or mouse. Tiny wobbles are fine.","Write the letter on the faint guide. Take your time.","Write the letter from memory. Then check it against the real letter."];
+// ---- State & storage ----
+let lang="te",ch=null,stage=0,strokes=[],redo=[],erase=false,slow=false;
+const KEY="abcly:v1";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function save(p){try{localStorage.setItem(KEY,JSON.stringify(p))}catch(e){}}
+let prog=load();
+function rec(l,c){prog[l]=prog[l]||{};return prog[l][c]=prog[l][c]||{seen:0,tp:0,gp:0,i:0,tried:0}}
+function mastered(r){return r.tp&&r.gp&&r.i>=2}
+const $=s=>document.querySelector(s);
+const flat=()=>LANGS[lang].groups.flatMap(g=>g.chars);
+// ---- Views ----
+function show(v){["home","detail","play","gate","parent"].forEach(id=>$("#"+id).classList.toggle("hidden",id!==v));
+ $("#tLearn").setAttribute("aria-pressed",v==="home"||v==="detail");$("#tPlay").setAttribute("aria-pressed",v==="play");$("#tParent").setAttribute("aria-pressed",v==="parent"||v==="gate");}
+function renderHome(){renderRev();
+ const L=LANGS[lang];
+ $("#langs").innerHTML=Object.entries(LANGS).map(([k,l])=>`<button class="chip" data-l="${k}" aria-pressed="${k===lang}">${l.native}</button>`).join("");
+ $("#langMeta").textContent=`${L.name} · ${L.script}. ${L.note}`;
+ $("#groups").innerHTML=L.groups.map(g=>`<h2>${g.t}</h2><div class="grid" dir="${L.dir}">`+g.chars.map(c=>{
+  const r=(prog[lang]||{})[c]||{};const m=r.seen?(mastered(r)?"★":"•"):"";
+  return `<button class="ch" data-c="${c}" style="font-family:${L.font},sans-serif" aria-label="Letter ${c}${m==="★"?", mastered":r.seen?", started":""}">${c}${m?`<i aria-hidden="true">${m}</i>`:""}</button>`}).join("")+"</div>").join("");
+}
+function openChar(c){ch=c;rec(lang,c).seen=1;save(prog);show("detail");setStage(0);
+ const f=LANGS[lang].font+",sans-serif";$("#bigCh").style.fontFamily=f;$("#bigCh").textContent=c;$("#bigCh").dir=LANGS[lang].dir;}
+function setStage(s){stage=s;strokes=[];redo=[];erase=false;$("#eraser").setAttribute("aria-pressed","false");
+ document.querySelectorAll(".chip[data-s]").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.s===s));
+ $("#discover").classList.toggle("hidden",s!==0);$("#write").classList.toggle("hidden",s===0);
+ $("#fb").textContent="";$("#selfrate").classList.add("hidden");$("#check").classList.toggle("hidden",false);
+ $("#instr").textContent=INSTR[s];
+ if(s>0)requestAnimationFrame(()=>{sizeCanvases();});
+ if(s===0){$("#bigCh").textContent=ch;}}
+// ---- Audio ----
+function speak(){const L=LANGS[lang];const fb=$("#sayFb");
+ if(!("speechSynthesis" in window)){fb.textContent="Audio is not available on this device.";return}
+ const v=speechSynthesis.getVoices().find(x=>x.lang.toLowerCase().startsWith(L.voice));
+ if(!v){fb.textContent=`No ${L.name} voice found on this device, so there is no sound. Verified recordings are not included yet.`;return}
+ fb.textContent="Spoken by your device’s voice, which may not pronounce isolated letters perfectly.";
+ const u=new SpeechSynthesisUtterance(ch);u.voice=v;u.lang=v.lang;u.rate=slow?.55:.85;speechSynthesis.cancel();speechSynthesis.speak(u);}
+// ---- Canvas engine ----
+const guide=$("#guide"),ink=$("#ink"),box=$("#box");
+function sizeCanvases(){const w=box.clientWidth;if(!w)return;const d=Math.min(window.devicePixelRatio||1,3);
+ [guide,ink].forEach(c=>{c.width=c.height=Math.round(w*d)});drawGuide();redrawInk();}
+function glyph(ctx,W,mode){const L=LANGS[lang];ctx.save();ctx.textAlign="center";ctx.textBaseline="middle";
+ ctx.font=`700 ${W*.62}px ${L.font},sans-serif`;
+ const css=getComputedStyle(document.documentElement);
+ if(mode==="ref"){ctx.fillStyle="#000";ctx.fillText(ch,W/2,W/2)}
+ else if(mode==="trace"){ctx.fillStyle=css.getPropertyValue("--guide").trim();ctx.globalAlpha=.35;ctx.fillText(ch,W/2,W/2);ctx.globalAlpha=1;
+  ctx.strokeStyle=css.getPropertyValue("--guide").trim();ctx.lineWidth=W*.006;ctx.setLineDash([W*.012,W*.014]);ctx.strokeText(ch,W/2,W/2)}
+ else if(mode==="guided"){ctx.fillStyle=css.getPropertyValue("--guide").trim();ctx.globalAlpha=.22;ctx.fillText(ch,W/2,W/2)}
+ else if(mode==="reveal"){ctx.fillStyle=css.getPropertyValue("--teal").trim();ctx.globalAlpha=.28;ctx.fillText(ch,W/2,W/2)}
+ ctx.restore();}
+function drawGuide(mode){const W=guide.width,g=guide.getContext("2d");g.clearRect(0,0,W,W);
+ // writing boundary: baseline cross-hairs
+ g.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--line").trim();g.lineWidth=2;g.setLineDash([8,10]);
+ g.beginPath();g.moveTo(W/2,W*.06);g.lineTo(W/2,W*.94);g.moveTo(W*.06,W/2);g.lineTo(W*.94,W/2);g.stroke();g.setLineDash([]);
+ const m=mode||["","trace","guided",""][stage];if(m)glyph(g,W,m);}
+function redrawInk(){const W=ink.width,x=ink.getContext("2d");x.clearRect(0,0,W,W);strokes.forEach(s=>paint(x,W,s,0));}
+function paint(x,W,s,from){x.save();x.lineCap=x.lineJoin="round";x.lineWidth=W*(s.e?.11:.05);
+ x.globalCompositeOperation=s.e?"destination-out":"source-over";x.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue("--accent").trim()||"#e4572e";
+ const p=s.p;x.beginPath();
+ if(p.length===1){x.arc(p[0][0]*W,p[0][1]*W,x.lineWidth/2,0,7);x.fillStyle=x.strokeStyle;x.fill()}
+ else{x.moveTo(p[Math.max(from-1,0)][0]*W,p[Math.max(from-1,0)][1]*W);for(let i=Math.max(from,1);i<p.length;i++)x.lineTo(p[i][0]*W,p[i][1]*W);x.stroke()}
+ x.restore();}
+let active=null,cur=null;
+const pt=e=>{const r=ink.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height]};
+ink.addEventListener("pointerdown",e=>{if(active!==null||(e.pointerType==="mouse"&&e.button!==0))return;
+ active=e.pointerId;ink.setPointerCapture(e.pointerId);cur={e:erase,p:[pt(e)]};strokes.push(cur);redo=[];paint(ink.getContext("2d"),ink.width,cur,0);e.preventDefault();});
+ink.addEventListener("pointermove",e=>{if(e.pointerId!==active)return;const n=cur.p.length;cur.p.push(pt(e));paint(ink.getContext("2d"),ink.width,cur,n);e.preventDefault();});
+["pointerup","pointercancel"].forEach(t=>ink.addEventListener(t,e=>{if(e.pointerId===active)active=null}));
+new ResizeObserver(()=>{if(!$("#write").classList.contains("hidden"))sizeCanvases()}).observe(box);
+// ---- Shape checking (coverage + stray ink; NOT stroke order, NOT recognition) ----
+const G=64;
+function maskOf(c){const t=document.createElement("canvas");t.width=t.height=G;const x=t.getContext("2d");x.drawImage(c,0,0,G,G);
+ const d=x.getImageData(0,0,G,G).data,m=new Uint8Array(G*G);for(let i=0;i<G*G;i++)m[i]=d[i*4+3]>25?1:0;return m}
+function dilate(m,r){const o=new Uint8Array(G*G);for(let y=0;y<G;y++)for(let x=0;x<G;x++){let hit=0;
+ for(let dy=-r;dy<=r&&!hit;dy++)for(let dx=-r;dx<=r;dx++){const a=x+dx,b=y+dy;if(a>=0&&b>=0&&a<G&&b<G&&m[b*G+a]){hit=1;break}}o[y*G+x]=hit}return o}
+const cnt=m=>m.reduce((a,b)=>a+b,0);
+function shapeScore(){const W=ink.width,rc=document.createElement("canvas");rc.width=rc.height=W;glyph(rc.getContext("2d"),W,"ref");
+ const R=maskOf(rc),I=maskOf(ink);if(cnt(I)<8)return null;
+ const Id=dilate(I,3),Rd=dilate(R,3);let cov=0,pre=0;
+ for(let i=0;i<G*G;i++){if(R[i]&&Id[i])cov++;if(I[i]&&Rd[i])pre++}
+ return{cov:cov/Math.max(cnt(R),1),pre:pre/cnt(I)};}
+function check(){const r=rec(lang,ch);
+ if(stage===3){drawGuide("reveal");$("#fb").textContent="Compare your letter with the green one. ABC LY can’t judge free handwriting yet, so you decide: did you write it?";
+  $("#selfrate").classList.remove("hidden");$("#check").classList.add("hidden");return}
+ const s=shapeScore();if(!s){$("#fb").textContent="Draw the letter first, then press Check.";return}
+ r.tried++;const pass=s.cov>=.55&&s.pre>=.65,c=Math.round(s.cov*100);grade(r,pass);
+ if(pass){r[stage===1?"tp":"gp"]=1;$("#fb").textContent=`Lovely work! You covered about ${c}% of the letter. ★`}
+ else if(s.cov<.55)$("#fb").textContent=`Nice start. You covered about ${c}% of the letter; try following the whole shape. You can press Clear and try again.`;
+ else $("#fb").textContent="Good effort. Some lines wandered away from the letter; try staying a little closer. Press Clear to try again.";
+ save(prog);}
+// ---- Parent ----
+function renderParent(){$("#stats").innerHTML=Object.entries(LANGS).map(([k,L])=>{const all=flat.call(null,0)||[];const cs=L.groups.flatMap(g=>g.chars),P=prog[k]||{};
+ const rs=cs.map(c=>P[c]||{}),n=cs.length;
+ const rows=[["Introduced",rs.filter(r=>r.seen).length],["Traced",rs.filter(r=>r.tp).length],["Guided",rs.filter(r=>r.gp).length],["From memory",rs.filter(r=>r.i>=1).length],["Mastered",rs.filter(mastered).length]];
+ const need=cs.filter(c=>P[c]&&P[c].tried&&!(P[c].tp&&P[c].gp));
+ return `<div class="card" style="margin:14px 0"><h2 style="margin-top:0">${L.native} · ${L.name}</h2>`+rows.map(([a,b])=>`<div class="stat"><span>${a}</span><div class="bar"><span style="width:${100*b/n}%"></span></div><span>${b}/${n}</span></div>`).join("")+
+ `<p class="sub">Needs more practice: ${need.length?`<span dir="${L.dir}" style="font-family:${L.font},sans-serif;font-size:20px">${need.join(" ")}</span>`:"none yet"}</p></div>`}).join("");}
+// ---- Spaced revision (Leitner boxes, gaps in days). Old v1 records still work: missing fields mean "due". ----
+let rq=[];
+const dueList=k=>dueFrom(LANGS[k].groups.flatMap(g=>g.chars),prog[k]);
+function renderRev(){const d=dueList(lang),L=LANGS[lang];$("#rev").innerHTML=d.length?`<div class="card" style="margin:16px 0"><b>Practice today</b><p class="sub" style="margin:4px 0 10px">${d.length} letter${d.length>1?"s are":" is"} ready to revisit. You will write each one from memory.</p><button class="tool go" id="revGo">Start revision</button></div>`:`<p class="sub">Nothing due for revision in ${L.name}. Letters you practise come back here after a few days.</p>`}
+$("#rev").addEventListener("click",e=>{if(e.target.id==="revGo"){rq=dueList(lang);if(rq.length){openChar(rq[0]);setStage(3)}}});
+// ---- Missing-letter game (recognition only; does not count towards mastery) ----
+let pz=null,pOK=0,pN=0;
+function newPuzzle(){pz=makePuzzle(LANGS[lang].groups.map(g=>g.chars));renderPuzzle()}
+function renderPuzzle(){const L=LANGS[lang],f=`font-family:${L.font},sans-serif`;
+ $("#pSub").textContent=`${L.name}: tap the letter that belongs in the gap. The order follows the grouping on the Learn tab (educator review pending). Change language on the Learn tab.`;
+ $("#pSeq").dir=$("#pOpts").dir=L.dir;
+ $("#pSeq").innerHTML=pz.run.map((c,i)=>`<span class="chip" style="${f};${i===pz.hole&&!pz.done?"min-width:64px;border-style:dashed":""}">${i===pz.hole&&!pz.done?"?":c}</span>`).join("");
+ $("#pOpts").innerHTML=pz.opts.map(c=>`<button class="tool" data-o="${c}" style="${f};font-size:32px;min-width:64px;min-height:64px">${c}</button>`).join("");
+ $("#pScore").textContent=pN?`${pOK} of ${pN} right on the first try this session.`:""}
+$("#pOpts").addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(!b||pz.done)return;
+ if(b.dataset.o===pz.ans){pz.done=1;pN++;if(!pz.miss)pOK++;renderPuzzle();$("#pFb").textContent="Yes, that is the one! ★"}
+ else{pz.miss=1;$("#pFb").textContent="Not that one. Have another look at the letters on both sides."}});
+$("#pNext").onclick=newPuzzle;
+$("#tPlay").onclick=()=>{gateOK=false;pOK=pN=0;newPuzzle();show("play")};
+// ---- Parental gate (in-memory only; locks again when the parent area is left) ----
+let gateOK=false,ga=0;
+function newGate(){const a=11+Math.floor(Math.random()*8),b=13+Math.floor(Math.random()*8);ga=a+b;$("#gq").textContent=`${a} + ${b} = ?`;$("#ga").value=""}
+$("#gb").onclick=()=>{if(+$("#ga").value===ga){gateOK=true;renderParent();show("parent")}else{newGate();$("#gf").textContent="Not quite. Here is a new one."}};
+// ---- Wiring ----
+$("#langs").addEventListener("click",e=>{const b=e.target.closest("[data-l]");if(b){lang=b.dataset.l;renderHome()}});
+$("#groups").addEventListener("click",e=>{const b=e.target.closest("[data-c]");if(b)openChar(b.dataset.c)});
+document.querySelectorAll(".chip[data-s]").forEach(b=>b.addEventListener("click",()=>setStage(+b.dataset.s)));
+$("#back").onclick=()=>{rq=[];renderHome();show("home")};
+const step=d=>{const q=rq.length&&rq.includes(ch),f=q?rq:flat(),i=f.indexOf(ch);openChar(f[(i+d+f.length)%f.length]);if(q)setStage(3)};
+$("#prev").onclick=()=>step(-1);$("#next").onclick=()=>step(1);
+$("#say").onclick=speak;$("#slow").onclick=e=>{slow=!slow;e.currentTarget.setAttribute("aria-pressed",slow)};
+$("#undo").onclick=()=>{if(strokes.length){redo.push(strokes.pop());redrawInk()}};
+$("#redo").onclick=()=>{if(redo.length){strokes.push(redo.pop());redrawInk()}};
+$("#eraser").onclick=e=>{erase=!erase;e.currentTarget.setAttribute("aria-pressed",erase)};
+$("#clear").onclick=()=>{strokes=[];redo=[];redrawInk();$("#fb").textContent="";$("#selfrate").classList.add("hidden");$("#check").classList.remove("hidden");drawGuide()};
+$("#check").onclick=check;
+$("#yes").onclick=()=>{const r=rec(lang,ch);r.i++;grade(r,true);save(prog);$("#fb").textContent=r.i>=2&&r.tp&&r.gp?"You’ve mastered this letter! ★":"Saved. Come back another day and write it again.";$("#selfrate").classList.add("hidden")};
+$("#again").onclick=()=>{grade(rec(lang,ch),false);save(prog);$("#clear").onclick()};
+$("#tLearn").onclick=()=>{gateOK=false;renderHome();show(ch&&!$("#detail").classList.contains("hidden")?"detail":"home")};
+$("#tParent").onclick=()=>{if(gateOK){renderParent();show("parent")}else{newGate();show("gate")}};
+$("#reset").onclick=()=>{if(confirm("Delete all ABC LY progress stored on this device?")){prog={};save(prog);renderParent()}};
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(stage>0)sizeCanvases()});
+if("speechSynthesis" in window)speechSynthesis.getVoices();
+renderHome();
+window.__t={get pz(){return pz}}; // test hook only
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+ "code": "en",
+ "name": "English",
+ "nativeName": "English",
+ "speechLang": "en",
+ "scriptType": "alphabet",
+ "scriptNote": "Latin, an alphabet",
+ "direction": "ltr",
+ "font": "Inter",
+ "note": "Uppercase and lowercase are separate sets.",
+ "contentVersion": "0.1.0",
+ "educatorReviewed": false,
+ "capabilities": {
+  "glyphTracing": true,
+  "strokeData": false,
+  "audio": "device-tts-unverified",
+  "evaluation": "coverage-only"
+ },
+ "groups": [
+  {
+   "title": "Uppercase",
+   "characters": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T",
+    "U",
+    "V",
+    "W",
+    "X",
+    "Y",
+    "Z"
+   ]
+  },
+  {
+   "title": "Lowercase",
+   "characters": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "j",
+    "k",
+    "l",
+    "m",
+    "n",
+    "o",
+    "p",
+    "q",
+    "r",
+    "s",
+    "t",
+    "u",
+    "v",
+    "w",
+    "x",
+    "y",
+    "z"
+   ]
+  }
+ ]
+}

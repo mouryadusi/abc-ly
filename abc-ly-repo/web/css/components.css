@@ -1,0 +1,17 @@
+/* Components. Only tokens, no raw colours or sizes. */
+*,*::before,*::after{box-sizing:border-box}
+html{font-family:var(--font-ui);font-size:100%;background:var(--paper);color:var(--ink)}
+body{margin:0;font-size:var(--fs-body);line-height:var(--lh-body);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+h1,h2{font-family:var(--font-display);line-height:var(--lh-tight);margin:0 0 var(--s3)} h1{font-size:var(--fs-h1)} h2{font-size:var(--fs-h2)}
+.caption{font-size:var(--fs-caption);color:var(--ink-soft)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
+.btn{font:inherit;font-weight:600;min-height:var(--target-child);min-width:var(--target-child);padding:0 var(--s5);border:2px solid transparent;border-radius:var(--r-pill);
+  background:var(--primary);color:var(--on-primary);cursor:pointer;transition:transform var(--dur-fast) var(--ease)}
+.btn:active{transform:scale(.97)} .btn--accent{background:var(--accent);color:var(--on-accent)}
+.btn--quiet{background:transparent;color:var(--ink);border-color:var(--line)} .btn--parent{min-height:var(--target-parent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);box-shadow:var(--shadow-1);padding:var(--s5)}
+.glyph{font-size:var(--glyph-xl);line-height:1;text-align:center}
+.notice{border-radius:var(--r-m);padding:var(--s4);background:var(--retry-bg);color:var(--retry);border:2px dashed currentColor}
+.notice::before{content:"↻ "} .done{color:var(--success)} .done::before{content:"✓ "}
+.stack{display:grid;gap:var(--s4)} .row{display:flex;flex-wrap:wrap;gap:var(--s3)}
+.page{max-width:60rem;margin:0 auto;padding:var(--s5)}
