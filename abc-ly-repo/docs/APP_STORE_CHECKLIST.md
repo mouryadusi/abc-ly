@@ -12,3 +12,5 @@
 | IAP / subscriptions | Not built; no purchase claims in app |
 | Real-device testing, archive validation | None done |
 | Verdict | **NOT READY** |
+
+Drafts now exist: PRIVACY_POLICY, TERMS_DRAFT, CHILD_PRIVACY_ASSESSMENT, APP_STORE_METADATA_DRAFT, KNOWN_LIMITATIONS. All unreviewed.

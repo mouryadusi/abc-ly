@@ -1,5 +1,7 @@
 # Release readiness — 3 Dec 2026
 
+**Status level (4 Dec scale A–H): G — external release requirements pending, with D (automated tests passed) for the web layer. Not E, F or H.**
+
 **Verdict: NOT READY for a public store release.** The web build is complete, reproducible and passes every automated check here. Release-critical items remain that need people, devices or accounts this environment did not have.
 
 Classes: **A** implemented and verified here · **B** implemented, awaiting external validation · **C** blocked by credentials, hardware, services or human review · **D** not implemented.
@@ -32,3 +34,6 @@ Classes: **A** implemented and verified here · **B** implemented, awaiting exte
 
 ## Before release (needs you)
 Native-speaker and educator reviews; real-device and child testing; Mac/Xcode/Apple account; Android SDK/Play account; legal review; decision on accounts; hosting.
+
+## 4 Dec additions
+Child privacy assessment, terms draft, accessibility report, known limitations and App Store metadata drafts were added in `docs/`. The ask to build, archive and upload a real iOS app could not be done: this environment has no macOS, Xcode, Apple account, device or network package installs.
