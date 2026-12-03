@@ -21,3 +21,7 @@ Open the app with the language selected in "App language" and walk every screen 
 
 ## Known untranslated content
 None in the interface. Language notes and letter-group titles are now translated (`langnote.*`, `group.*` keys). Still English-only by design: the English wording of the source table, and the name "ABC LY".
+
+
+## Added 2026-12-02
+The language directory strings (`src/i18n/strings.lang.js`, keys `lang.*`) are also AI-written drafts in Telugu, Hindi and Arabic and need the same native review. Per-string review records go in `content/i18n/ledger.json` (see TRANSLATION_WORKFLOW.md).

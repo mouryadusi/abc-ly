@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<title>ABC LY educator content tool</title>
+<link rel="stylesheet" href="css/fonts.css"><link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/components.css"><link rel="stylesheet" href="css/author.css">
+</head>
+<body>
+<main class="page tool" id="app">
+<h1>Educator content tool</h1>
+<p class="caption">For educators and reviewers. Write the character inventory and lesson objectives for a language from a <b>cited source</b>. It becomes approved only when a <b>different, human reviewer</b> approves exactly what was submitted. Nothing is saved on a server: your work is kept in this browser and you download it to keep or share it. Stroke order is recorded in the <a href="stroke-author.html">stroke tool</a>.</p>
+<section class="card stack" aria-labelledby="h-project">
+<h2 id="h-project">1. Language and source</h2>
+<div class="row"><div class="grow"><label for="lg">Language</label><select id="lg"></select></div><button class="btn btn--parent" id="new" type="button">Start new inventory</button></div>
+<div id="langnote" class="caption" role="status"></div>
+<div class="grid2"><div><label for="st">Source title</label><input id="st" type="text" autocomplete="off"></div><div><label for="sp">Publisher</label><input id="sp" type="text" autocomplete="off"></div>
+<div><label for="su">Link (optional)</label><input id="su" type="text" autocomplete="off"></div><div><label for="sy">Year (optional)</label><input id="sy" type="text" inputmode="numeric" autocomplete="off"></div>
+<div><label for="ar">Assigned reviewer (optional)</label><input id="ar" type="text" autocomplete="off"></div></div>
+<details><summary>Open a file</summary><div class="stack"><label for="file">Inventory file (.json)</label><input id="file" type="file" accept=".json,application/json"><label for="paste">or paste its contents</label><textarea id="paste" rows="4"></textarea><button class="btn btn--parent btn--quiet" id="load" type="button">Open</button><p class="error" id="loaderr" role="alert"></p></div></details>
+</section>
+<section class="card stack" aria-labelledby="h-lessons"><h2 id="h-lessons">2. Lessons and characters</h2>
+<p class="caption">Each group is a lesson with its own learning objective. A character is one unit a child writes; a conjunct or syllable made of several code points lists its parts.</p>
+<div id="groups" class="stack"></div><button class="btn btn--parent btn--quiet" id="addgroup" type="button">Add a lesson group</button></section>
+<section class="card stack" aria-labelledby="h-check"><h2 id="h-check">3. Check</h2><ul id="problems" class="problems" role="status"></ul></section>
+<section class="card stack" aria-labelledby="h-review"><h2 id="h-review">4. Review and approval</h2>
+<dl class="facts" id="facts"></dl><ol id="history" class="history"></ol>
+<div class="grid2"><div><label for="au">Author name</label><input id="au" type="text" autocomplete="off"></div><div class="end"><button class="btn btn--parent" id="submit" type="button">Submit for review</button></div>
+<div><label for="rv">Reviewer name</label><input id="rv" type="text" autocomplete="off"></div><div><label for="note">Note (needed to ask for changes)</label><input id="note" type="text" autocomplete="off"></div></div>
+<label class="check"><input type="checkbox" id="qual"> I am a qualified reviewer for this language and I checked every character and objective against the source.</label>
+<div class="row"><button class="btn btn--parent" id="approve" type="button">Approve</button><button class="btn btn--parent btn--quiet" id="changes" type="button">Ask for changes</button><button class="btn btn--parent btn--quiet" id="edit" type="button">Edit (starts a new version)</button><button class="btn btn--parent btn--quiet" id="dl" type="button">Download file</button></div>
+<p class="error" id="err" role="alert"></p><p class="caption" id="ok" role="status"></p></section>
+</main>
+<script type="module" src="js/tools/educator.js"></script>
+</body>
+</html>

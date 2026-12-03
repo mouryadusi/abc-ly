@@ -1,6 +1,7 @@
 -- ABC LY: two-family data isolation test.
--- STATUS: written 29 Nov 2026, NOT YET RUN (the build sandbox has no Postgres). A pass proves nothing until you have run it.
--- HOW: on a TEST Supabase project (never production), run supabase/migrations/0001 then 0002 in the SQL Editor,
+-- STATUS: passes on local Postgres 16 with a stand-in for Supabase auth (`npm run db:test`). NOT yet run on a real
+-- Supabase project, which is the test that counts.
+-- HOW: on a TEST Supabase project (never production), run every file in supabase/migrations in order in the SQL Editor,
 --      then paste this whole file and run it. The last result table must show every row ok = true.
 -- It creates two throw-away parents, impersonates each one the way Supabase does (role + JWT claims), tries to break
 -- the rules, then deletes everything it made. If creating users fails, make two users in Authentication > Users
@@ -43,8 +44,9 @@ do $$ declare n int; begin
   set local role authenticated;
   select count(*) into n from public.handwriting_attempts where child_id='bbbbbbbb-1111-4000-8000-000000000002'; reset role;
   insert into _results(name,ok,detail) values('A cannot read B''s handwriting attempts',n=0,'saw '||n);
-  set local role authenticated;
-  select count(*) into n from public.billing_events; reset role;
+  -- "No rows" and "permission denied" are both a refusal (0003 removes the privilege altogether).
+  begin set local role authenticated; select count(*) into n from public.billing_events;
+  exception when insufficient_privilege then n:=0; end; reset role;
   insert into _results(name,ok,detail) values('A cannot read any billing events',n=0,'saw '||n);
   set local role authenticated;
   select count(*) into n from public.entitlements; reset role;
@@ -58,13 +60,15 @@ do $$ declare n int; begin
   update public.children set display_name='hacked' where id='bbbbbbbb-1111-4000-8000-000000000002';
   get diagnostics n = row_count; reset role;
   insert into _results(name,ok,detail) values('A cannot rename B''s child (0 rows changed)',n=0,'changed '||n);
-  set local role authenticated;
-  update public.entitlements set plan='premium' where parent_id='bbbbbbbb-0000-4000-8000-000000000002';
-  get diagnostics n = row_count; reset role;
+  begin set local role authenticated;
+    update public.entitlements set plan='premium' where parent_id='bbbbbbbb-0000-4000-8000-000000000002';
+    get diagnostics n = row_count;
+  exception when insufficient_privilege then n:=0; end; reset role;
   insert into _results(name,ok,detail) values('A cannot upgrade B''s plan (0 rows changed)',n=0,'changed '||n);
-  set local role authenticated;
-  update public.entitlements set plan='premium' where parent_id='aaaaaaaa-0000-4000-8000-000000000001';
-  get diagnostics n = row_count; reset role;
+  begin set local role authenticated;
+    update public.entitlements set plan='premium' where parent_id='aaaaaaaa-0000-4000-8000-000000000001';
+    get diagnostics n = row_count;
+  exception when insufficient_privilege then n:=0; end; reset role;
   insert into _results(name,ok,detail) values('A cannot edit their own entitlement (0 rows changed)',n=0,'changed '||n);
 end $$;
 
@@ -136,8 +140,11 @@ do $$ declare blocked boolean; n int; i int; begin
 
   set local role authenticated;
   insert into public.consent_records(parent_id,kind,document_version) values('aaaaaaaa-0000-4000-8000-000000000001','privacy_policy','v1');
-  update public.consent_records set document_version='v0' where parent_id='aaaaaaaa-0000-4000-8000-000000000001';
-  get diagnostics n = row_count; reset role;
+  reset role;
+  begin set local role authenticated;
+    update public.consent_records set document_version='v0' where parent_id='aaaaaaaa-0000-4000-8000-000000000001';
+    get diagnostics n = row_count;
+  exception when insufficient_privilege then n:=0; end; reset role;
   insert into _results(name,ok,detail) values('Own consent can be recorded but not edited afterwards',n=0,'edited '||n);
 end $$;
 

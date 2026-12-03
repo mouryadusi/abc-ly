@@ -1,39 +1,43 @@
 /* ABC LY design tokens. One source of truth: components read only these variables. */
 :root {
   /* Colour: warm paper, indigo ink, saffron highlight. Meaning is never carried by colour alone. */
-  --paper:#FBF7F0; --surface:#FFFFFF; --ink:#1F2430; --ink-soft:#4B5163; --line:#E4DCCB;
-  --primary:#2B2F6B; --on-primary:#FFFFFF;
-  --accent:#F2A33A; --on-accent:#1F2430;
-  --success:#1F6F4F; --on-success:#FFFFFF;
+  --paper:#FBF7F0; --surface:#FFFFFF; --surface-2:#F3ECDF; --ink:#1F2430; --ink-soft:#4B5163; --line:#E7DECB; --rule:#D9D2C2;
+  --primary:#2B2F6B; --on-primary:#FFFFFF; --primary-edge:#171A45;
+  --accent:#F2A33A; --on-accent:#1F2430; --accent-edge:#C77A14;
+  --success:#1F6F4F; --on-success:#FFFFFF; --success-bg:#E2F3EA;
   --retry:#8A4B08; --retry-bg:#FFF1DC;
-  --focus:#2B2F6B;
-  /* Type: UI is Noto Sans (covers Latin, Telugu, Devanagari, Arabic). Fraunces is for Latin brand headings only. */
-  --font-ui:"Noto Sans","Noto Sans Telugu","Noto Sans Devanagari","Noto Naskh Arabic",system-ui,sans-serif;
-  --font-display:"Fraunces",Georgia,"Noto Sans",serif;
-  --fs-display:2.5rem; --fs-h1:2rem; --fs-h2:1.5rem; --fs-h3:1.25rem; --fs-body:1.125rem; --fs-caption:.875rem;
-  --lh-tight:1.15; --lh-body:1.5; --glyph-xl:clamp(7.5rem,28vw,13.75rem);
+  --focus:#2B2F6B; --glow:#FFD98F;
+  /* Writing inks the child can choose */
+  --crayon-1:#2B2F6B; --crayon-2:#C93F4B; --crayon-3:#1F7A55; --crayon-4:#7B3FA8; --crayon-5:#E0891B;
+  /* Type: bundled fonts (css/fonts.css) that cover Latin, Telugu, Devanagari and Arabic */
+  --font-ui:"ABC Text",system-ui,sans-serif;
+  --font-display:"ABC Display","ABC Text",system-ui,sans-serif;
+  --fs-display:clamp(2.125rem,6vw,3rem); --fs-h1:clamp(1.75rem,5vw,2.25rem); --fs-h2:1.375rem; --fs-h3:1.1875rem; --fs-body:1.0625rem; --fs-caption:.875rem;
+  --lh-tight:1.2; --lh-body:1.55; --glyph-xl:clamp(7.5rem,34vw,13.75rem);
   /* Space: 4 px base */
   --s1:.25rem; --s2:.5rem; --s3:.75rem; --s4:1rem; --s5:1.5rem; --s6:2rem; --s7:3rem; --s8:4rem;
-  /* Shape and depth: three radii, two shadows */
-  --r-s:.5rem; --r-m:1rem; --r-l:1.75rem; --r-pill:999px;
-  --shadow-1:0 1px 2px rgba(31,36,48,.10); --shadow-2:0 8px 24px rgba(31,36,48,.14);
+  /* Shape and depth */
+  --r-s:.625rem; --r-m:1.125rem; --r-l:1.75rem; --r-pill:999px;
+  --shadow-1:0 1px 2px rgba(58,45,20,.07),0 4px 14px rgba(58,45,20,.07); --shadow-2:0 14px 34px rgba(58,45,20,.16);
   /* Touch: 56 px minimum for children, 44 px for parent screens */
   --target-child:3.5rem; --target-parent:2.75rem;
   /* Motion */
-  --dur-fast:120ms; --dur-med:240ms; --ease:cubic-bezier(.2,.7,.2,1);
+  --dur-fast:120ms; --dur-med:240ms; --ease:cubic-bezier(.2,.8,.2,1);
 }
 :root[data-theme="dark"] {
-  --paper:#14172B; --surface:#1D2140; --ink:#F4F1EA; --ink-soft:#BDC1D6; --line:#343A66;
-  --primary:#B9BEFF; --on-primary:#14172B; --accent:#F2A33A; --on-accent:#1F2430;
-  --success:#7ED3AE; --on-success:#0F2A1F; --retry:#FFC27A; --retry-bg:#3A2A12; --focus:#FFC27A;
-  --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 8px 24px rgba(0,0,0,.5);
+  --paper:#14172B; --surface:#1F2345; --surface-2:#282D57; --ink:#F4F1EA; --ink-soft:#C3C7DD; --line:#373E71; --rule:#474E85;
+  --primary:#B9BEFF; --on-primary:#14172B; --primary-edge:#7C83D6; --accent:#F2A33A; --on-accent:#1F2430; --accent-edge:#B86E10;
+  --success:#7ED3AE; --on-success:#0F2A1F; --success-bg:#173A32; --retry:#FFC27A; --retry-bg:#3A2A12; --focus:#FFC27A; --glow:#8A6A25;
+  --crayon-1:#B9BEFF; --crayon-2:#FF9AA3; --crayon-3:#7ED3AE; --crayon-4:#D9AEF7; --crayon-5:#FFC27A;
+  --shadow-1:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.25); --shadow-2:0 14px 34px rgba(0,0,0,.5);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --paper:#14172B; --surface:#1D2140; --ink:#F4F1EA; --ink-soft:#BDC1D6; --line:#343A66;
-    --primary:#B9BEFF; --on-primary:#14172B; --accent:#F2A33A; --on-accent:#1F2430;
-    --success:#7ED3AE; --on-success:#0F2A1F; --retry:#FFC27A; --retry-bg:#3A2A12; --focus:#FFC27A;
-    --shadow-1:0 1px 2px rgba(0,0,0,.4); --shadow-2:0 8px 24px rgba(0,0,0,.5);
+    --paper:#14172B; --surface:#1F2345; --surface-2:#282D57; --ink:#F4F1EA; --ink-soft:#C3C7DD; --line:#373E71; --rule:#474E85;
+    --primary:#B9BEFF; --on-primary:#14172B; --primary-edge:#7C83D6; --accent:#F2A33A; --on-accent:#1F2430; --accent-edge:#B86E10;
+    --success:#7ED3AE; --on-success:#0F2A1F; --success-bg:#173A32; --retry:#FFC27A; --retry-bg:#3A2A12; --focus:#FFC27A; --glow:#8A6A25;
+    --crayon-1:#B9BEFF; --crayon-2:#FF9AA3; --crayon-3:#7ED3AE; --crayon-4:#D9AEF7; --crayon-5:#FFC27A;
+    --shadow-1:0 1px 2px rgba(0,0,0,.4),0 4px 14px rgba(0,0,0,.25); --shadow-2:0 14px 34px rgba(0,0,0,.5);
   }
 }
 @media (prefers-reduced-motion: reduce) { :root { --dur-fast:0ms; --dur-med:0ms; } }

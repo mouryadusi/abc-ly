@@ -29,6 +29,39 @@ export function validateStrokeSet(s){
 }
 // Production data must be authored and reviewed; fixtures are for tests only.
 export const isProductionReady=s=>validateStrokeSet(s).length===0&&s.source.kind==='authored';
+// ---- Educator approval ----
+// A set is shown to children only after a second person approves it. The approval records a fingerprint of
+// exactly what was reviewed, so any later edit to the strokes, character or frame cancels the approval.
+// The fingerprint detects accidental or careless edits. It is not a digital signature and cannot prove who
+// reviewed anything; keep the educator's sign-off outside the code too.
+export const REVIEW_STATES=['submitted','approved','changes-requested'];
+// Where the model letter sat when the strokes were drawn. The app draws letters in this same frame.
+export const GLYPH_FRAME={scale:0.62,weight:700};
+// Strokes only line up with the model letter if they were drawn over the same font at the same size.
+export const frameMatches=(s,lang)=>s?.frame?.font===lang.font&&s.frame.scale===GLYPH_FRAME.scale;
+export function strokeHash(s){
+  const text=JSON.stringify([s.char,s.writing,s.frame?.font??null,s.frame?.scale??null,s.source?.reference?.trim()??null,(s.strokes||[]).map(k=>[k.order,k.points])]);
+  let a=0x811c9dc5,b=0x01000193^text.length;
+  for(const byte of new TextEncoder().encode(text)){a=Math.imul(a^byte,0x01000193)>>>0;b=Math.imul(b^byte,0x5bd1e995)>>>0}
+  return a.toString(16).padStart(8,'0')+b.toString(16).padStart(8,'0');
+}
+const filled=v=>typeof v==='string'&&!!v.trim();
+const same=(a,b)=>a.trim().toLowerCase()===b.trim().toLowerCase();
+export function approvalErrors(s){
+  const r=s?.review,e=[];
+  if(!r) return ['no educator review recorded'];
+  if(!REVIEW_STATES.includes(r.status)) e.push(`unknown review status "${r.status}"`);
+  if(r.status!=='approved') e.push(`not approved (status: ${r.status})`);
+  if(!filled(r.author)) e.push('review.author missing');
+  if(!filled(r.reviewer)) e.push('review.reviewer missing');
+  if(filled(r.author)&&filled(r.reviewer)&&same(r.author,r.reviewer)) e.push('the reviewer must be a different person from the author');
+  if(filled(r.reviewer)&&filled(s.source?.reviewedBy)&&!same(r.reviewer,s.source.reviewedBy)) e.push('source.reviewedBy does not match review.reviewer');
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(r.reviewedOn||'')) e.push('review.reviewedOn must be a date (YYYY-MM-DD)');
+  if(r.contentHash!==strokeHash(s)) e.push('approval does not match the strokes (edited after review)');
+  return e;
+}
+export const isApproved=s=>isProductionReady(s)&&approvalErrors(s).length===0;
+
 export function evaluate(template,attempt,{startTol=15,pathTol=12}={}){
   const T=template.strokes.map(s=>resample(s.points));
   const A=attempt.filter(s=>s.length>=2).map(s=>resample(s));

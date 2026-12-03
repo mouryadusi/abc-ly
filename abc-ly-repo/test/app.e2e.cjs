@@ -5,12 +5,15 @@ const T=ms=>new Promise(r=>setTimeout(r,ms));
 (async()=>{
 const {startServer}=await import('../scripts/serve.mjs');const srv=await startServer(0);const b=await chromium.launch();const errs=[];
 const URLP=srv.url+'/web/index.html';
-const open=async(opts={},init)=>{const ctx=await b.newContext({viewport:{width:820,height:1100},hasTouch:true,acceptDownloads:true,...opts});const pg=await ctx.newPage();
+const open=async(opts={},init)=>{const ctx=await b.newContext({viewport:{width:820,height:1100},hasTouch:true,acceptDownloads:true,serviceWorkers:'block',...opts});const pg=await ctx.newPage();
   pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errs.push(m.text())});
   await pg.route(/fonts\.(googleapis|gstatic)\.com/,r=>r.abort());if(init)await pg.addInitScript(init);return pg};
-const stroke=async(pg,pts)=>{const bx=await pg.locator('#ink').boundingBox();const P=pts.map(([x,y])=>[bx.x+bx.width*x,bx.y+bx.height*y]);await pg.mouse.move(...P[0]);await pg.mouse.down();for(const q of P.slice(1))await pg.mouse.move(q[0],q[1],{steps:10});await pg.mouse.up()};
+const stroke=async(pg,pts)=>{await pg.locator('#ink').scrollIntoViewIfNeeded();const bx=await pg.locator('#ink').boundingBox();const P=pts.map(([x,y])=>[bx.x+bx.width*x,bx.y+bx.height*y]);await pg.mouse.move(...P[0]);await pg.mouse.down();for(const q of P.slice(1))await pg.mouse.move(q[0],q[1],{steps:10});await pg.mouse.up()};
 const st=pg=>pg.evaluate(()=>JSON.parse(JSON.stringify(window.__t.state())));
-const create=async(pg,name,langLabel)=>{await pg.fill('#nm',name);if(langLabel)await pg.locator('.chip',{hasText:langLabel}).click();await pg.click('button[type=submit]')};
+// Setup is one short step per screen: (hello, promise,) name, age, world. These helpers walk it as a grown-up would.
+const next=pg=>pg.click('#setup [type=submit]');
+const toName=async pg=>{await pg.waitForSelector('#setup');for(let i=0;i<4&&!(await pg.locator('#nm').count());i++)await next(pg)};
+const create=async(pg,name,langLabel)=>{await toName(pg);await pg.fill('#nm',name);await next(pg);await pg.waitForSelector('.choices');await next(pg);await pg.waitForSelector('.worlds');if(langLabel)await pg.locator('.world-card',{hasText:langLabel}).click();await next(pg)};
 const audit=async(pg,label)=>{const r=await pg.evaluate(()=>{const bad=[];
   document.querySelectorAll('button').forEach(x=>{if(!(x.textContent.trim()||x.getAttribute('aria-label')))bad.push('button '+x.outerHTML.slice(0,60))});
   document.querySelectorAll('input:not([type=radio])').forEach(x=>{if(!(x.labels&&x.labels.length)&&!x.getAttribute('aria-label'))bad.push('input '+x.id)});
@@ -24,12 +27,17 @@ const noScroll=pg=>pg.evaluate(()=>document.documentElement.scrollWidth<=documen
 let pg=await open();await pg.goto(URLP);await pg.waitForSelector('h1');
 ok('fresh start shows the welcome screen',(await pg.textContent('h1')).includes('Every language'));
 await audit(pg,'welcome');
-await pg.click('button[type=submit]');ok('empty name shows a friendly error and stays on welcome',(await pg.textContent('#err')).includes('first name')&&await pg.locator('#setup').isVisible());
-await pg.fill('#nm','A'.repeat(21));await pg.click('button[type=submit]');ok('over-long name is rejected with a reason',(await pg.textContent('#err')).includes('20'));
+await next(pg);ok('the second step states the promise to grown-ups',(await pg.textContent('h1')).includes('promise'));await audit(pg,'promise');
+await toName(pg);await audit(pg,'name step');
+await next(pg);ok('empty name shows a friendly error and stays on the name step',(await pg.textContent('#err')).includes('first name')&&await pg.locator('#nm').isVisible());
+await pg.fill('#nm','A'.repeat(21));await next(pg);ok('over-long name is rejected with a reason',(await pg.textContent('#err')).includes('20')&&await pg.locator('#nm').isVisible());
+await pg.fill('#nm','Mira');await next(pg);await pg.waitForSelector('.choices');await audit(pg,'age step');
+await pg.click('[data-act=ob-back]');ok('going back keeps what was typed',await pg.inputValue('#nm')==='Mira');await next(pg);await next(pg);await pg.waitForSelector('.worlds');await audit(pg,'world step');
+await pg.click('[data-act=ob-back]');await pg.click('[data-act=ob-back]');
 await create(pg,'Mira','తెలుగు');await pg.waitForSelector('.tile');
 ok('home greets the child by name',(await pg.textContent('h1')).includes('Hello, Mira'));
 ok('Telugu shows all 52 letters in 4 groups',await pg.locator('.tile').count()===52&&await pg.locator('.section h2').filter({hasText:'Vowels'}).count()>=1);
-ok('letter tiles are Telugu-tagged',await pg.locator('.tile').first().getAttribute('lang')==='te');
+ok('letter tiles are Telugu-tagged',await pg.locator('.tile-glyph').first().getAttribute('lang')==='te');
 await audit(pg,'home');
 await pg.reload();await pg.waitForSelector('.tile');ok('reload keeps the profile and returns to home',(await pg.textContent('h1')).includes('Hello, Mira'));
 
@@ -52,17 +60,19 @@ ok('home offers revision for the missed letter',await pg.locator('[data-act=revi
 await pg.click('[data-act=revise]');await pg.waitForSelector('#ink');
 ok('revision opens the From-memory stage',(await pg.locator('.stage[aria-current=step]').textContent()).includes('4.'));
 
-// ---- full mastery journey in English (letter I: a single stem, no invented stroke data) ----
+// ---- full mastery journey in English (letter I: straight lines, no invented stroke data) ----
+// The bundled literacy font draws capital I with a top and bottom bar, so a faithful copy has three lines.
+const writeI=async pg=>{await stroke(pg,[[.5,.28],[.5,.72]]);await stroke(pg,[[.41,.285],[.59,.285]]);await stroke(pg,[[.41,.715],[.59,.715]])};
 await pg.click('[data-go=home]');await pg.locator('.chip',{hasText:'English'}).click();await pg.waitForSelector('.tile[aria-label^="Letter I"]');
 ok('English shows 52 letters',await pg.locator('.tile').count()===52);
 await pg.locator('.tile[aria-label^="Letter I"]').first().click();await pg.click('[data-act=stage][data-s="1"]');
-await stroke(pg,[[.5,.3],[.5,.7]]);await pg.click('[data-act=check]');
-ok('tracing the stem passes with encouragement',(await pg.textContent('#fb')).includes('Lovely work'));
-await pg.click('#after [data-act=stage]');await stroke(pg,[[.5,.3],[.5,.7]]);await pg.click('[data-act=check]');
+await writeI(pg);await pg.click('[data-act=check]');
+ok('tracing the letter passes with encouragement',(await pg.textContent('#fb')).includes('Lovely work'));
+await pg.click('#after [data-act=stage]');await writeI(pg);await pg.click('[data-act=check]');
 ok('guided writing passes',(await pg.textContent('#fb')).includes('Lovely work'));
 for(let k=0;k<2;k++){await pg.click('[data-act=stage][data-s="3"]');await pg.click('[data-act=reveal]');
   ok(`memory attempt ${k+1}: reveal without writing asks to write first`,(await pg.textContent('#fb')).includes('Write the letter first'));
-  await stroke(pg,[[.5,.3],[.5,.7]]);await pg.click('[data-act=reveal]');await pg.click('[data-act=yes]')}
+  await writeI(pg);await pg.click('[data-act=reveal]');await pg.click('[data-act=yes]')}
 const s2=await st(pg),ri=s2.progress[s2.active].en['I'];
 ok('mastery recorded only after trace + guided + two memory writes',ri.tp===1&&ri.gp===1&&ri.i===2);
 await pg.click('[data-go=home]');await pg.waitForSelector('.tile');
@@ -134,7 +144,7 @@ await pg.close();
 for(const w of [360,820,1280]){pg=await open({viewport:{width:w,height:900}});await pg.goto(URLP);await pg.waitForSelector('#setup');
   ok(`${w}px welcome: no sideways scroll`,await noScroll(pg));await create(pg,'Kiran','తెలుగు');await pg.waitForSelector('.tile');
   ok(`${w}px home: no sideways scroll`,await noScroll(pg));
-  const small=await pg.evaluate(()=>[...document.querySelectorAll('.tile,.tab,.btn:not(.btn--parent)')].filter(e=>{const r=e.getBoundingClientRect();return r.height<55.5||r.width<55.5}).length);ok(`${w}px home: every child control is at least 56 px`,small===0);
+  const small=await pg.evaluate(()=>[...document.querySelectorAll('.tile,.tab,.btn:not(.btn--parent),.go-card,.starpill,.lang-chip>span,.next-sticker')].filter(e=>{const r=e.getBoundingClientRect();return r.height<55.5||r.width<55.5}).length);ok(`${w}px home: every child control is at least 56 px`,small===0);
   await pg.locator('.tile').first().click();await pg.click('[data-act=stage][data-s="1"]');await pg.waitForSelector('#ink');
   ok(`${w}px writing screen: no sideways scroll`,await noScroll(pg));
   const box=await pg.locator('#box').boundingBox();ok(`${w}px writing box is square and ${w>=820?'large':'fits the screen'}`,Math.abs(box.width-box.height)<2&&box.width>=Math.min(300,w-48));

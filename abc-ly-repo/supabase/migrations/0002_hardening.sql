@@ -1,4 +1,4 @@
--- 0002 hardening, from the 29 Nov 2026 audit. STATUS: written, NOT executed against a database.
+-- 0002 hardening, from the 29 Nov 2026 audit. STATUS: passes `npm run db:test` on local Postgres 16; NOT yet applied to a real Supabase project.
 -- 1) updated_at was only set on insert. Keep it current on every update.
 create or replace function public.touch_updated_at() returns trigger language plpgsql as $$
 begin new.updated_at := now(); return new; end $$;

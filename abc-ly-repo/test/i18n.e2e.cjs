@@ -4,7 +4,7 @@ let pass=0,fail=0;const ok=(n,c)=>{(c?pass++:fail++);console.log((c?'PASS ':'FAI
 (async()=>{
 const {startServer}=await import('../scripts/serve.mjs');const {STRINGS}=await import('../src/i18n/strings.js');
 const srv=await startServer(0);const b=await chromium.launch();const errs=[];
-const ctx=await b.newContext({viewport:{width:360,height:800},hasTouch:true});const pg=await ctx.newPage();
+const ctx=await b.newContext({viewport:{width:360,height:800},hasTouch:true,serviceWorkers:'block'});const pg=await ctx.newPage();
 pg.on('pageerror',e=>errs.push(e.message));pg.on('console',m=>{if(m.type()==='error'&&!/Failed to load resource/.test(m.text()))errs.push(m.text())});
 const external=[];pg.on('request',r=>{if(!r.url().startsWith(srv.url)&&!r.url().startsWith('data:'))external.push(r.url())});
 await pg.route(/fonts\.(googleapis|gstatic)\.com/,r=>r.abort());
@@ -14,7 +14,8 @@ const gate=async()=>{await pg.click('.tab[data-go=parent]');await pg.waitForSele
 const pickUi=async(native)=>{await pg.locator('label.chip:has(input[name=ui])',{hasText:native}).click()};
 const tabs=()=>pg.$$eval('.tab span',e=>e.map(x=>x.textContent));
 const noScroll=()=>pg.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth);
-await pg.goto(URLP);await pg.fill('#nm','Mira');await pg.click('button[type=submit]');await pg.waitForSelector('.tile');
+const next=()=>pg.click('#setup [type=submit]');
+await pg.goto(URLP);await pg.waitForSelector('#setup');await next();await next();await pg.fill('#nm','Mira');await next();await next();await next();await pg.waitForSelector('.tile');
 ok('default interface is English, ltr',await pg.evaluate(()=>[document.documentElement.lang,document.documentElement.dir].join())==='en,ltr');
 await gate();
 ok('settings offer the four interface languages',await pg.locator('input[name=ui]').count()===4);

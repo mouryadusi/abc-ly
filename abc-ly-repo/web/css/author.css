@@ -1,0 +1,27 @@
+/* Educator tool. Uses the shared tokens; layout only. */
+.tool{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4)}
+.tool h1,.tool h2{margin:0}
+.bench{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);align-items:start}
+@media (min-width:820px){.bench{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+.bench>*{min-width:0}
+.bench [hidden],.tool [hidden]{display:none}
+#cv{width:100%;max-width:35rem;aspect-ratio:1;justify-self:center;touch-action:none;background:var(--surface);border:2px solid var(--line);border-radius:var(--r-m)}
+.tool label{font-weight:800}
+.tool input[type=text],.tool input[type=file],.tool select,.tool textarea{width:100%;min-height:var(--target-parent);font:inherit;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:var(--r-s);padding:var(--s2) var(--s3)}
+.tool textarea{font-family:ui-monospace,monospace;font-size:var(--fs-caption)}
+.tool .check{display:flex;gap:var(--s3);align-items:center;min-height:var(--target-parent);font-weight:400}
+.check input{width:1.25rem;height:1.25rem;flex:none}
+fieldset{border:0;margin:0;padding:0} legend{font-weight:800;padding:0}
+.facts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s1) var(--s4);margin:0}.facts dt{color:var(--ink-soft)}.facts dd{margin:0;font-weight:700;overflow-wrap:anywhere}
+.error{color:var(--retry);font-weight:700;margin:0;min-height:1.5em}
+.btn[aria-pressed="true"]{background:var(--primary);color:var(--on-primary)}
+/* inventory tool */
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s3)}
+@media (min-width:700px){.grid2{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.grow{flex:1;min-width:0}.end{align-self:end}
+.group{border:2px solid var(--line);border-radius:var(--r-m);padding:var(--s3)}
+.chars{width:100%;border-collapse:collapse;display:block;overflow-x:auto}.chars th,.chars td{padding:var(--s1) var(--s2);text-align:start;vertical-align:middle}
+.chars input,.chars select{min-height:var(--target-parent);font:inherit;max-width:100%}
+.problems{margin:0;padding-inline-start:1.2rem}.problems .good{color:var(--ink-soft);list-style:none;margin-inline-start:-1.2rem}
+.history{margin:0;padding-inline-start:1.2rem;color:var(--ink-soft)}
+.tool>*,.group,.grid2>*{min-width:0}fieldset.group{min-inline-size:0}

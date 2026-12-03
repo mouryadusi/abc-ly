@@ -1,0 +1,11 @@
+{
+  "appId": "app.abcly.learn",
+  "appName": "ABC LY",
+  "webDir": "dist",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "limitsNavigationsToAppBoundDomains": false,
+    "backgroundColor": "#FBF7F0"
+  }
+}

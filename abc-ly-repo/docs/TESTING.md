@@ -28,3 +28,32 @@ Not tested: real devices, Safari, Firefox, screen readers in Arabic, Arabic plur
 | `npm test` | all previous suites + translation usage and review-file tests | 94 of 94 pass |
 | `npm run test:e2e` | prototype 12, authoring tool 5, design system 16, app 77, interface language 16, all-screens translation completeness 169 | 295 of 295 pass |
 Baseline before changes: 87 unit and 126 browser tests, all passing. Browser: headless Chromium only. Not tested: Safari, Firefox, real devices, screen readers, the intended fonts.
+
+## Update 2 Dec 2026 (premium-v1)
+| Command | Result |
+|---|---|
+| `npm test` | 124 of 124 pass |
+| `npm run test:e2e` (headless Chromium) | prototype 12, author 23, design system 16, app 83, i18n 16, all-screens translations 304, features 53, offline 15 = 522 of 522 pass |
+| `npm run db:test` | 22 isolation + 11 privilege checks pass on **local PostgreSQL 16 with an auth shim, not Supabase** |
+Not tested: real devices, Safari, Firefox, screen readers, Supabase, GitHub Actions. Changed tests are listed in `docs/QA_REPORT.md`.
+
+
+## Current counts (2026-12-02)
+Unit/integration 178 (`npm test`); browser 546 across 10 suites (`npm run test:e2e`); database 22 + 11 on local PostgreSQL; strokes check; build reproducibility (`npm run build:verify`); iOS file checks (`npm run ios:check`, run on a Mac after `cap add ios`).
+Browser tests run in headless Chromium only; none has run in Safari, WKWebView or on a device.
+
+
+## Full run, 3 Dec 2026 (headless Chromium at desktop and 360 px, Node 22, local Postgres 16)
+Logs are in `test-reports/`.
+| Command | Result |
+|---|---|
+| `npm test` | 192 of 192 pass, 0 skipped |
+| `npm run test:e2e` | 644 checks in 13 suites, all pass: prototype 12, author 23, design system 16, app 83, i18n 16, i18n screens 304, features 55, offline 15, native 4, languages 21, educator 24, accessibility 65, performance 6 |
+| `npm run db:test` | all database checks pass (local PostgreSQL, **not** Supabase) |
+| `npm run strokes:check` | ok, 0 stroke sets shipped |
+| `npm run build:verify` | two builds identical, 76 files |
+| `npm run perf` | all budgets met (lab, throttled; see PERFORMANCE.md) |
+| `npm run release` | deterministic ZIP, secret scan clean |
+| `node scripts/release-check.mjs` | exits 1 by design: open human/external items remain |
+No tests were deleted or skipped. Tests changed during this work are disclosed in CHANGELOG.md.
+Not tested: real devices, Safari, Firefox, screen readers, Android, iOS native build, Supabase, authentication (none exists).

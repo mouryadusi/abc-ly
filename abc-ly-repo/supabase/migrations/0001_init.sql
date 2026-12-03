@@ -1,4 +1,4 @@
--- ABC LY initial schema (Postgres / Supabase). STATUS: written, NOT yet executed against a database.
+-- ABC LY initial schema (Postgres / Supabase). STATUS: passes `npm run db:test` on local Postgres 16; NOT yet applied to a real Supabase project.
 -- Rules: parents own children; children own progress; content is read-only to clients; billing is server-only.
 create table public.children(
   id uuid primary key default gen_random_uuid(),

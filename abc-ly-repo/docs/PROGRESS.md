@@ -72,3 +72,11 @@ Web app reusing the prototype's canvas engine, wrapped for iOS/Android with Capa
 **Honest status:** estimated overall completion about 24% (was about 22%). Translation coverage moved a lot; the big items did not move: accounts and backend (never run on a real Postgres), offline packs, billing, native apps, verified stroke data, illustrations and mascot, redesigned onboarding and dashboard.
 **Not verified:** how Telugu, Hindi and Arabic look with the intended self-hosted fonts (fonts not added; screenshots in this cycle used whatever the test machine had, and the Telugu chip rendered poorly there); any translation by a native speaker; wording of plurals and numbers in Arabic.
 **Next:** (1) native-speaker review of te, hi, ar using `docs/I18N_REVIEW.md`; (2) self-host Noto fonts and test rendering; (3) apply the design system to the screens and build the mascot and onboarding; (4) run migrations and `rls_isolation.sql` on a separate test Supabase project; (5) Telugu stroke reference and teacher.
+- 2 Dec 2026 (premium-v1): new design system and mascot, 4-language onboarding/home/lesson/rewards/games/parent, bundled fonts, two-person stroke review tool, PIN + limits, backup, offline PWA + build, SQL privileges. Gate-bypass fixes with tests. 124 unit / 522 browser checks pass in headless Chromium. Still NOT launch-ready; see KNOWN_ISSUES.md.
+
+
+## 2026-12-02: second major phase
+Done (all with tests): damaged-data recovery and backup copy with privacy purge; browser persistence request and status shown to grown-ups; plural rules (Arabic six forms) and `TP()`;
+Arabic letter-shape card; 10-minute PIN-reset wait; gate and microphone bypass fixes; reproducible build with manifest, `build:verify`, size budget; iOS project checker (`ios:check`);
+educator inventory pipeline (`lang:new`, `lang:status`, approval rules); language directory and coverage dashboard (earlier same day); security audit; backend assessment; release-readiness assessment.
+Outstanding: see RELEASE_READINESS_2026-12-02.md and BLOCKERS.md.

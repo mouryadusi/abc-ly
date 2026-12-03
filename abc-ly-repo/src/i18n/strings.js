@@ -2,6 +2,8 @@
 // by native speakers. Do not describe them as verified until a reviewer has signed off (see docs/I18N.md).
 // Keys must exist in every language (tested). `{n}` style placeholders must match across languages (tested).
 import { APP } from './strings.app.js';
+import { V1 } from './strings.v1.js';
+import { LANGSTR } from './strings.lang.js';
 export const UI_LANGS = ['en', 'te', 'hi', 'ar'];
 export const NATIVE = { en: 'English', te: 'తెలుగు', hi: 'हिन्दी', ar: 'العربية' };
 export const DIR = { en: 'ltr', te: 'ltr', hi: 'ltr', ar: 'rtl' };
@@ -21,7 +23,7 @@ export const STRINGS = {
     'gate.open': 'Open', 'gate.wrong': 'Not quite. Here is a new one.',
     'parent.title': 'Progress', 'parent.uiLang': 'App language', 'parent.delete': 'Delete progress on this device',
     'rev.title': 'Practice today', 'rev.one': '{n} letter is ready to revisit. You will write it from memory.',
-    'rev.many': '{n} letters are ready to revisit. You will write each one from memory.',
+    'rev.other': '{n} letters are ready to revisit. You will write each one from memory.',
     'rev.none': 'Nothing to revisit yet. Letters you practise come back after a few days.', 'rev.start': 'Start revision',
   },
   te: {
@@ -39,7 +41,7 @@ export const STRINGS = {
     'gate.open': 'తెరవండి', 'gate.wrong': 'సరిగ్గా లేదు. ఇదిగో కొత్త ప్రశ్న.',
     'parent.title': 'పురోగతి', 'parent.uiLang': 'యాప్ భాష', 'parent.delete': 'ఈ పరికరంలో పురోగతిని తొలగించండి',
     'rev.title': 'ఈ రోజు సాధన', 'rev.one': '{n} అక్షరం మళ్లీ చూడడానికి సిద్ధంగా ఉంది. మీరు దాన్ని చూడకుండా రాస్తారు.',
-    'rev.many': '{n} అక్షరాలు మళ్లీ చూడడానికి సిద్ధంగా ఉన్నాయి. మీరు ప్రతిదాన్ని చూడకుండా రాస్తారు.',
+    'rev.other': '{n} అక్షరాలు మళ్లీ చూడడానికి సిద్ధంగా ఉన్నాయి. మీరు ప్రతిదాన్ని చూడకుండా రాస్తారు.',
     'rev.none': 'ఇప్పుడు పునఃసమీక్షకు ఏమీ లేదు. మీరు సాధన చేసిన అక్షరాలు కొన్ని రోజుల తర్వాత ఇక్కడికి తిరిగి వస్తాయి.', 'rev.start': 'పునఃసమీక్ష మొదలుపెట్టండి',
   },
   hi: {
@@ -57,7 +59,7 @@ export const STRINGS = {
     'gate.open': 'खोलें', 'gate.wrong': 'ठीक नहीं है। यह नया सवाल है।',
     'parent.title': 'प्रगति', 'parent.uiLang': 'ऐप की भाषा', 'parent.delete': 'इस डिवाइस से प्रगति हटाएँ',
     'rev.title': 'आज का अभ्यास', 'rev.one': '{n} अक्षर दोहराने के लिए तैयार है। आप इसे याद से लिखेंगे।',
-    'rev.many': '{n} अक्षर दोहराने के लिए तैयार हैं। आप हर एक को याद से लिखेंगे।',
+    'rev.other': '{n} अक्षर दोहराने के लिए तैयार हैं। आप हर एक को याद से लिखेंगे।',
     'rev.none': 'अभी दोहराने के लिए कुछ नहीं है। आपने जिन अक्षरों का अभ्यास किया है वे कुछ दिनों बाद यहाँ लौट आएँगे।', 'rev.start': 'दोहराना शुरू करें',
   },
   ar: {
@@ -75,11 +77,27 @@ export const STRINGS = {
     'gate.open': 'افتح', 'gate.wrong': 'ليس تمامًا. إليك مسألة جديدة.',
     'parent.title': 'التقدّم', 'parent.uiLang': 'لغة التطبيق', 'parent.delete': 'احذف التقدّم على هذا الجهاز',
     'rev.title': 'تدريب اليوم', 'rev.one': 'حرف واحد ({n}) جاهز للمراجعة. ستكتبه من الذاكرة.',
-    'rev.many': '{n} حروف جاهزة للمراجعة. ستكتب كل حرف منها من الذاكرة.',
+    'rev.other': '{n} حرف جاهز للمراجعة. ستكتب كل حرف منها من الذاكرة.',
+    'rev.zero': 'لا توجد حروف جاهزة للمراجعة.', 'rev.two': 'حرفان جاهزان للمراجعة. ستكتب كلًّا منهما من الذاكرة.',
+    'rev.few': '{n} حروف جاهزة للمراجعة. ستكتب كل حرف منها من الذاكرة.', 'rev.many': '{n} حرفًا جاهزًا للمراجعة. ستكتب كل حرف منها من الذاكرة.',
     'rev.none': 'لا شيء مستحق للمراجعة الآن. الحروف التي تتدرّب عليها تعود إلى هنا بعد أيام قليلة.', 'rev.start': 'ابدأ المراجعة',
   },
 };
-for (const l of UI_LANGS) Object.assign(STRINGS[l], APP[l]);
+for (const l of UI_LANGS) Object.assign(STRINGS[l], APP[l], V1[l], LANGSTR[l]);
+// Plural-aware lookup. Messages that depend on a count are stored as key.zero/one/two/few/many/other and the
+// category comes from the language's own CLDR rules (Intl.PluralRules), so Arabic gets its six forms and
+// Telugu/Hindi/English get two. Falls back to ".other", then to English.
+export const PLURAL_CATEGORIES = ['zero', 'one', 'two', 'few', 'many', 'other'];
+const rules = new Map();
+const cat = (lang, n) => { if (!rules.has(lang)) { try { rules.set(lang, new Intl.PluralRules(lang)); } catch { rules.set(lang, new Intl.PluralRules('en')); } } return rules.get(lang).select(n); };
+export const requiredCategories = lang => { try { return new Intl.PluralRules(lang).resolvedOptions().pluralCategories; } catch { return ['one', 'other']; } };
+export const tp = (lang, key, n, vars = {}) => {
+  for (const l of [lang, 'en']) {
+    const c = cat(l, n), k = [`${key}.${c}`, `${key}.other`].find(x => STRINGS[l] && x in STRINGS[l]);
+    if (k) return t(l, k, { n, ...vars });
+  }
+  return key;
+};
 export const t = (lang, key, vars = {}) => {
   const s = (STRINGS[lang] && STRINGS[lang][key]) ?? STRINGS.en[key] ?? key;
   return s.replace(/\{(\w+)\}/g, (m, k) => (vars[k] ?? m));

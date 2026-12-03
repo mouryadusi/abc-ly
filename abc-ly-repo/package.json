@@ -4,12 +4,28 @@
  "private": true,
  "type": "module",
  "scripts": {
+  "start": "node scripts/serve.mjs",
+  "build": "node scripts/build.mjs",
+  "release:check": "node scripts/release-check.mjs",
+  "precache": "node scripts/precache.mjs",
   "build:content": "node scripts/extract-from-prototype.mjs",
   "test": "node --test test/*.test.mjs",
   "coverage": "node scripts/coverage.mjs",
   "strokes:check": "node scripts/stroke-check.mjs",
+  "db:test": "node scripts/db-test.mjs",
   "strokes:queue": "node scripts/review-queue.mjs te",
-  "test:e2e": "node test/prototype.e2e.cjs && node test/author.e2e.cjs && node test/ds.e2e.cjs && node test/app.e2e.cjs && node test/i18n.e2e.cjs && node test/i18n-screens.e2e.cjs"
+  "strokes:add": "node scripts/strokes-add.mjs",
+  "test:e2e": "node test/prototype.e2e.cjs && node test/author.e2e.cjs && node test/ds.e2e.cjs && node test/app.e2e.cjs && node test/i18n.e2e.cjs && node test/i18n-screens.e2e.cjs && node test/features.e2e.cjs && node test/offline.e2e.cjs && node test/native.e2e.cjs && node test/languages.e2e.cjs && node test/educator.e2e.cjs && node test/a11y.e2e.cjs && node test/perf.e2e.cjs",
+  "native:prepare": "node scripts/native-prepare.mjs",
+  "native:configure": "node scripts/ios-configure.mjs",
+  "native:art": "node scripts/build-ios-art.mjs",
+  "languages:report": "node scripts/language-coverage.mjs",
+  "build:verify": "node scripts/build-verify.mjs",
+  "ios:check": "node scripts/ios-check.mjs",
+  "lang:new": "node scripts/lang-new.mjs",
+  "lang:status": "node scripts/lang-new.mjs --status",
+  "perf": "node scripts/perf.mjs",
+  "release": "node scripts/release.mjs"
  },
  "engines": {
   "node": ">=18"

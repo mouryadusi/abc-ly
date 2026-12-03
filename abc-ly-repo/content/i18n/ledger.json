@@ -1,0 +1,1 @@
+{ "note": "Per-string review records, keyed lang:key. Strings without an entry are machine-draft (te, hi, ar) or source (en). Add an entry only when a named person reviews a string; see docs/TRANSLATION_WORKFLOW.md.", "entries": {} }

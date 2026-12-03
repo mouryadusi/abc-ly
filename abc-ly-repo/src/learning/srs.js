@@ -3,6 +3,8 @@
 // Records from older saves have no box/due fields: any letter with an attempt counts as due.
 export const GAP = [0, 1, 3, 7, 14, 30];
 export const dayNumber = (ms = Date.now()) => Math.floor(ms / 864e5);
+// The day as the family experiences it. Without this, "today" would roll over at 05:30 in India or 04:00 in Dubai.
+export const localDay = (d = new Date()) => dayNumber(d.getTime() - d.getTimezoneOffset() * 60_000);
 export function grade(rec, ok, today = dayNumber()) {
   rec.b = ok ? Math.min((rec.b || 0) + 1, GAP.length - 1) : 0;
   rec.due = today + GAP[rec.b];

@@ -6,9 +6,9 @@
  "scriptType": "alphabet",
  "scriptNote": "Latin, an alphabet",
  "direction": "ltr",
- "font": "Inter",
+ "font": "Andika",
  "note": "Uppercase and lowercase are separate sets.",
- "contentVersion": "0.1.0",
+ "contentVersion": "0.2.0",
  "educatorReviewed": false,
  "capabilities": {
   "glyphTracing": true,
