@@ -37,8 +37,8 @@ function status() {
   const locked = inv.review.status === 'in-review' || inv.review.status === 'approved';
   const problems = [...lessonErrors(inv), ...validateInventory(inv)];
   $('problems').innerHTML = problems.length ? problems.map(p => `<li>${esc(p)}</li>`).join('') : '<li class="good">No problems found. This checks the rules only; it cannot check that the characters are right.</li>';
-  $('facts').innerHTML = `<dt>Status</dt><dd id="f-status">${inv.review.status}</dd><dt>Version</dt><dd id="f-version">${inv.version}</dd><dt>Author</dt><dd>${esc(inv.review.author) || '-'}</dd><dt>Reviewer</dt><dd>${esc(inv.review.reviewer) || '-'}</dd>`;
-  $('history').innerHTML = (inv.history ?? []).map(h => `<li>v${h.version}: ${esc(h.action)} by ${esc(h.by)} on ${esc(h.on)}${h.note ? ' (' + esc(h.note) + ')' : ''}</li>`).join('') || '<li class="caption">No history yet.</li>';
+  $('facts').innerHTML = `<dt>Status</dt><dd id="f-status">${esc(inv.review.status)}</dd><dt>Version</dt><dd id="f-version">${esc(inv.version)}</dd><dt>Author</dt><dd>${esc(inv.review.author) || '-'}</dd><dt>Reviewer</dt><dd>${esc(inv.review.reviewer) || '-'}</dd>`;
+  $('history').innerHTML = (inv.history ?? []).map(h => `<li>v${esc(h.version)}: ${esc(h.action)} by ${esc(h.by)} on ${esc(h.on)}${h.note ? ' (' + esc(h.note) + ')' : ''}</li>`).join('') || '<li class="caption">No history yet.</li>';
   for (const id of ['st', 'sp', 'su', 'sy', 'ar']) $(id).disabled = locked;
   $('addgroup').disabled = locked;
   $('groups').querySelectorAll('input,select,button').forEach(el => { el.disabled = locked; });

@@ -6,6 +6,8 @@ export const dayNumber = (ms = Date.now()) => Math.floor(ms / 864e5);
 // The day as the family experiences it. Without this, "today" would roll over at 05:30 in India or 04:00 in Dubai.
 export const localDay = (d = new Date()) => dayNumber(d.getTime() - d.getTimezoneOffset() * 60_000);
 export function grade(rec, ok, today = dayNumber()) {
+  // A pass moves the letter up a box only when it was due. Tapping Check again straight after a pass must not push the next review 30 days away.
+  if (ok && rec.due !== undefined && rec.due > today) return rec;
   rec.b = ok ? Math.min((rec.b || 0) + 1, GAP.length - 1) : 0;
   rec.due = today + GAP[rec.b];
   return rec;

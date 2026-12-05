@@ -6,6 +6,10 @@ export function validateLanguage(l){
   if(!DIRS.includes(l.direction)) e.push(`bad direction: ${l.direction}`);
   if(!TYPES.includes(l.scriptType)) e.push(`bad scriptType: ${l.scriptType}`);
   if(l.code==='ar'&&l.direction!=='rtl') e.push('Arabic must be rtl');
+  // These values end up in HTML attributes and class names, so only plain language tags and font names are accepted.
+  if(l.code!==undefined&&!/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(l.code)) e.push(`bad code: ${l.code}`);
+  if(l.speechLang!==undefined&&!/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(l.speechLang)) e.push(`bad speechLang: ${l.speechLang}`);
+  if(l.font!==undefined&&!/^[\p{L}\p{N} -]{1,60}$/u.test(l.font)) e.push(`bad font name: ${l.font}`);
   if(!Array.isArray(l.groups)||!l.groups.length) {e.push('no groups');return e}
   const seen=new Map();
   l.groups.forEach((g,gi)=>{

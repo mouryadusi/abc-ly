@@ -39,17 +39,26 @@ let readOnly = false;
 export function save(st, s) {
   if (readOnly) return false;
   try {
-    const text = JSON.stringify(s), before = st.getItem(KEY);
-    if (before && before !== text && usable(parse(before))) { try { st.setItem(PREV_KEY, before); } catch { /* the copy is best effort */ } }
+    const before = st.getItem(KEY), prior = before ? parse(before) : null;
+    // Another tab saved after this one loaded: writing now would silently undo its changes (a new PIN, a deleted child, minutes played).
+    // Refuse; the app reloads the saved state and carries on from it.
+    if (usable(prior) && (prior.rev ?? 0) > (s.rev ?? 0)) { conflict = true; return false; }
+    s.rev = Math.max(s.rev ?? 0, prior?.rev ?? 0) + 1;
+    const text = JSON.stringify(s);
+    if (before && before !== text && usable(prior)) { try { st.setItem(PREV_KEY, before); } catch { /* the copy is best effort */ } }
     st.setItem(KEY, text); return true;
   } catch { return false; }
 }
-export const resetForTests = () => { readOnly = false; loadStatus = 'fresh'; };
+// True after a save was refused because another tab had saved newer data; reading it clears it.
+let conflict = false;
+export const takeConflict = () => { const c = conflict; conflict = false; return c; };
+export const resetForTests = () => { readOnly = false; loadStatus = 'fresh'; conflict = false; };
 export function cleanName(n) {
-  const v = String(n ?? '').replace(/\s+/g, ' ').trim();
+  const v = String(n ?? '').normalize('NFC').replace(/\s+/g, ' ').trim();
   if (!v) return { ok: false, error: 'Please type a first name or nickname.', code: 'err.name.empty' };
   if ([...v].length > 20) return { ok: false, error: 'Please use 20 characters or fewer.', code: 'err.name.long' };
-  if (/[\u0000-\u001f<>]/.test(v)) return { ok: false, error: 'Please avoid symbols such as < and >.', code: 'err.name.symbols' };
+  // Control, invisible and direction-changing characters (zero-width spaces, right-to-left overrides) could make two names look identical or reorder text.
+  if (/[\u0000-\u001f<>\p{Cf}\p{Co}\p{Cs}]/u.test(v.replace(/[\u200c\u200d]/g, ''))) return { ok: false, error: 'Please avoid symbols such as < and >.', code: 'err.name.symbols' };
   return { ok: true, value: v };
 }
 export function createProfile(s, { name, age, language, buddy }, { id = uid(), now = Date.now() } = {}) {
@@ -57,7 +66,7 @@ export function createProfile(s, { name, age, language, buddy }, { id = uid(), n
   if (!AGE_BANDS.includes(age)) return { ok: false, error: 'Please choose an age group.', code: 'err.age' };
   if (!language) return { ok: false, error: 'Please choose a language.', code: 'err.lang' };
   if (s.profiles.length >= MAX_CHILDREN) return { ok: false, error: `You can add up to ${MAX_CHILDREN} children.`, code: 'err.max', vars: { n: MAX_CHILDREN } };
-  if (s.profiles.some(p => p.name.toLowerCase() === n.value.toLowerCase())) return { ok: false, error: 'That name is already used.', code: 'err.dupe' };
+  if (s.profiles.some(p => p.name.normalize('NFC').toLowerCase() === n.value.toLowerCase())) return { ok: false, error: 'That name is already used.', code: 'err.dupe' };
   const colour = BUDDIES.includes(buddy) ? buddy : BUDDIES[s.profiles.length % BUDDIES.length];
   const p = { id, name: n.value, age, language, buddy: colour, limit: 0, createdAt: now };
   s.profiles.push(p); s.active = p.id; s.progress[id] = {};
@@ -68,7 +77,7 @@ export function updateProfile(s, id, { name, age, buddy }) {
   const p = s.profiles.find(q => q.id === id); if (!p) return { ok: false };
   const n = cleanName(name); if (!n.ok) return n;
   if (!AGE_BANDS.includes(age)) return { ok: false, error: 'Please choose an age group.', code: 'err.age' };
-  if (s.profiles.some(q => q.id !== id && q.name.toLowerCase() === n.value.toLowerCase())) return { ok: false, error: 'That name is already used.', code: 'err.dupe' };
+  if (s.profiles.some(q => q.id !== id && q.name.normalize('NFC').toLowerCase() === n.value.toLowerCase())) return { ok: false, error: 'That name is already used.', code: 'err.dupe' };
   p.name = n.value; p.age = age; if (BUDDIES.includes(buddy)) p.buddy = buddy;
   return { ok: true, profile: p };
 }
@@ -104,4 +113,4 @@ export const exportProfile = (s, pid, now = Date.now()) => ({ app: 'ABC LY', exp
   profile: s.profiles.find(p => p.id === pid) ?? null, progress: s.progress[pid] ?? {}, activity: s.activity?.[pid] ?? {} });
 // The backup copy holds older data, including children who were later deleted, so deleting must clear it too.
 export function forgetBackup(st) { for (const k of [PREV_KEY, CORRUPT_KEY]) { try { st.removeItem(k); } catch { /* ignore */ } } }
-export function eraseEverything(st) { readOnly = false; for (const k of [KEY, PREV_KEY, CORRUPT_KEY, DIAG_KEY, V1_KEY]) { try { st.removeItem(k); } catch { /* ignore */ } } return fresh(); }
+export function eraseEverything(st) { readOnly = false; loadStatus = 'fresh'; conflict = false; for (const k of [KEY, PREV_KEY, CORRUPT_KEY, DIAG_KEY, V1_KEY]) { try { st.removeItem(k); } catch { /* ignore */ } } return fresh(); }

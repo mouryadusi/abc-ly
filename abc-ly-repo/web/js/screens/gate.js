@@ -1,6 +1,6 @@
 // The door to the grown-ups area (a PIN if one is set, otherwise a sum) and the daily-limit break screen.
 import { app, $, esc, ic, T, page, persist, go, activeProfile, today } from '../core.js';
-import { hasPin, checkPin, startRecovery, finishRecovery, pinSupported, timeUp } from '../../../src/controls/controls.js';
+import { hasPin, checkPin, startRecovery, finishRecovery, cancelRecovery, pinSupported, timeUp } from '../../../src/controls/controls.js';
 import { lipi } from '../art/mascot.js';
 
 const num = (lo, span) => lo + Math.floor(Math.random() * span);
@@ -28,7 +28,7 @@ export function vBreak() {
 <div class="row"><button class="btn btn--quiet" data-go="parent">${ic('lock')}${T('nav.parent')}</button></div>
 ${app.S.profiles.length > 1 ? `<div class="chips" role="group" aria-label="${T('a11y.who')}">${app.S.profiles.map(q => `<label class="chip"><input type="radio" name="who" value="${q.id}"${q.id === p.id ? ' checked' : ''}><span>${esc(q.name)}</span></label>`).join('')}</div>` : ''}</section>`, { nav: false, kind: 'child' });
 }
-export const actions = { forgot() { app.ui.forgot = true; vGate(); }, recoverCancel() { app.ui.forgot = false; vGate(); } };
+export const actions = { forgot() { app.ui.forgot = true; vGate(); }, recoverCancel() { cancelRecovery(app.S); persist(); app.ui.forgot = false; vGate(); } };
 const unlock = () => { app.ui.gate = true; app.ui.forgot = false; go('parent'); };
 export const submits = {
   async gateForm() {

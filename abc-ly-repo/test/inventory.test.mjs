@@ -90,3 +90,15 @@ import nodeCrypto from 'node:crypto'; import { sha256Hex } from '../src/content/
 test('the browser-safe SHA-256 matches Node for empty, boundary-length, long and non-Latin input', () => {
   for (const t of ['', 'abc', 'a'.repeat(55), 'a'.repeat(56), 'a'.repeat(63), 'a'.repeat(64), 'a'.repeat(1000), 'க்ஷ அ ஆ', '🙂 mixed العربية']) assert.equal(sha256Hex(t), nodeCrypto.createHash('sha256').update(t).digest('hex'), JSON.stringify(t.slice(0, 12)));
 });
+
+// ---- found by the independent audit (4 Dec) ----
+import { isAiName as isAi2, approvalErrors as aErr2, importInventory as imp2, newInventory as new2 } from '../src/content/inventory.js';
+test('AI-name check: real names that start with "ai" or "bot" are people; AI names are caught in either field', () => {
+  for (const ok of ['Aisha Khan', 'Aiden', 'Aimee Roy', 'Botha', 'Rahul']) assert.equal(isAi2(ok), false, ok);
+  for (const bad of ['GPT-5 model', 'Claude', 'AI', 'chatbot', 'The Model', 'Gemini']) assert.equal(isAi2(bad), true, bad);
+});
+test('import: unknown status or version types are refused (they are shown on the page)', () => {
+  const inv = new2('en'); inv.review.status = '<img src=x onerror=alert(1)>';
+  const r = imp2(JSON.stringify(inv)); assert.equal(r.ok, false); assert.ok(r.errors.some(e => /status/.test(e)));
+  const v = new2('en'); v.version = '<b>1</b>'; assert.equal(imp2(JSON.stringify(v)).ok, false);
+});

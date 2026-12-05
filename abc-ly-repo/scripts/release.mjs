@@ -37,6 +37,8 @@ export function release(outDir = path.join(ROOT, 'release')) {
   const rep = verify(); problems.push(...rep.problems);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'abcly-rel-')), dist = path.join(tmp, 'dist'); const b = build(dist);
   problems.push(...scanSecrets(dist).map(h => 'secret scan: ' + h));
+  let dirtyNow = null; try { dirtyNow = execFileSync('git', ['status', '--porcelain'], { cwd: ROOT }).toString().trim().length > 0; } catch { /* not a git checkout */ }
+  if (dirtyNow && !process.env.ALLOW_DIRTY_RELEASE) problems.push('the working tree has uncommitted changes, so the manifest could not name the exact source; commit first (or set ALLOW_DIRTY_RELEASE=1 for a throwaway build)');
   if (problems.length) { fs.rmSync(tmp, { recursive: true, force: true }); return { ok: false, problems }; }
   fs.mkdirSync(outDir, { recursive: true });
   const zip = path.join(outDir, `abc-ly-web-${b.version}.zip`); zipDeterministic(dist, zip);

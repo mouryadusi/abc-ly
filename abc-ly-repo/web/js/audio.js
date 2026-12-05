@@ -52,7 +52,8 @@ export const canRecord = () => !!(navigator.mediaDevices?.getUserMedia && window
 // Returns { stop, done }. The microphone is released as soon as recording ends.
 export async function record(maxMs = MAX_CLIP_MS) {
   const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-  const rec = new MediaRecorder(stream), parts = [];
+  let rec; try { rec = new MediaRecorder(stream); } catch (e) { stream.getTracks().forEach(t => t.stop()); throw e; }   // never leave the microphone open
+  const parts = [];
   const done = new Promise(ok => {
     rec.ondataavailable = e => { if (e.data.size) parts.push(e.data); };
     rec.onstop = () => { stream.getTracks().forEach(t => t.stop()); ok(new Blob(parts, { type: rec.mimeType || 'audio/webm' })); };

@@ -6,7 +6,7 @@ export const MAX_ENTRIES = 20, MAX_TEXT = 300;
 
 export function redact(text, names = []) {
   let s = String(text ?? '');
-  for (const n of names.filter(x => x && x.trim().length > 1)) s = s.split(n).join('[name]');
+  for (const n of names.filter(x => x && x.trim().length > 1)) s = s.replace(new RegExp(n.trim().normalize('NFC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'giu'), '[name]');
   return s.replace(/https?:\/\/[^\s)]+/g, u => { try { return new URL(u).pathname; } catch { return '[url]'; } })   // keep the file path, drop host and query
     .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\s+/g, ' ').slice(0, MAX_TEXT);
 }

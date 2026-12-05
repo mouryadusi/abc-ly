@@ -5,7 +5,10 @@ const load=c=>JSON.parse(fs.readFileSync(new URL(`../content/${c}.json`,import.m
 const seeded=s=>()=>(s=(s*1664525+1013904223)%4294967296)/4294967296;
 test('grade: pass climbs one box and schedules the matching gap, capped at the last box',()=>{
   const r={};grade(r,true,100);assert.deepEqual([r.b,r.due],[1,101]);
-  for(let i=0;i<9;i++)grade(r,true,100);assert.equal(r.b,GAP.length-1);assert.equal(r.due,130)});
+  for(let i=1;i<=9;i++)grade(r,true,100+i*40);assert.equal(r.b,GAP.length-1);assert.equal(r.due,100+9*40+30)}); // each pass on a later day, when the letter is due
+test('grade: repeating a pass on the same day does not climb or push the review further away',()=>{
+  const r={};grade(r,true,100);for(let i=0;i<9;i++)grade(r,true,100);assert.deepEqual([r.b,r.due],[1,101]);
+  grade(r,false,100);assert.deepEqual([r.b,r.due],[0,100],'a miss still resets at once')});
 test('grade: a miss returns the letter to box 0 and due today',()=>{const r={b:4,due:200};grade(r,false,150);assert.deepEqual([r.b,r.due],[0,150])});
 test('isDue: untouched letters are not due; attempted letters and old v1 records are',()=>{
   assert.equal(isDue(undefined,10),false);assert.equal(isDue({seen:1,tried:0,i:0},10),false);

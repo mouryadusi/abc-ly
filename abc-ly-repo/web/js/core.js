@@ -1,5 +1,5 @@
 // Shared state and page shell for every screen. Learning rules live in ../../src (unit-tested, no DOM).
-import { save, activeProfile } from '../../src/progress/store.js';
+import { save, load, takeConflict, activeProfile } from '../../src/progress/store.js';
 import { totalStars } from '../../src/learning/rewards.js';
 import { localDay } from '../../src/learning/srs.js';
 import { tp as tpl, t as tr, DIR, UI_LANGS, NATIVE } from '../../src/i18n/strings.js';
@@ -25,7 +25,12 @@ export const today = () => localDay();
 export const chars = c => app.LANGS[c].groups.flatMap(g => g.characters);
 export const fontOf = l => `'${l.font}',sans-serif`;
 export const lang = () => (app.ui.lang && app.LANGS[app.ui.lang] ? app.ui.lang : activeProfile(app.S).language);
-export const persist = () => { app.ui.saveFail = !save(localStorage, app.S); };
+// Reading window.localStorage itself can throw when site data is blocked; the app then runs from memory for the session and says so.
+export const store = (() => { try { const s = window.localStorage; s.getItem('abcly:probe'); return s; } catch { const m = new Map(); app.memoryOnly = true; return { getItem: k => m.get(k) ?? null, setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); } }; } })();
+export const persist = () => {
+  app.ui.saveFail = !save(store, app.S);
+  if (takeConflict()) { app.S = load(store); app.ui.saveFail = false; app.route?.(); }   // another tab saved first: continue from its data
+};
 export const go = r => { if (location.hash === '#' + r) app.route(); else location.hash = '#' + r; };
 // Interface language (separate from the language being learned). Draft translations: see docs/I18N.md.
 export const uiLang = () => (app.S && UI_LANGS.includes(app.S.prefs.ui) ? app.S.prefs.ui : 'en');

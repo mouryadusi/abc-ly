@@ -50,10 +50,32 @@ test('PIN recovery: the wait must pass before the PIN can be removed', async () 
 });
 test('PIN recovery: moving the clock backwards cannot shorten the wait; entering the right PIN cancels it', async () => {
   const s = await pinned(); C.startRecovery(s, 10_000_000); s.lock.recoverAt = 1;            // pretend an edited value far in the past
-  assert.equal(C.recoveryState(s, 10_000_000), 'ready', 'a past value is simply a finished wait');
+  assert.equal(C.recoveryState(s, 10_000_000), 'none', 'a started reset that nobody finished expires, so it cannot stay armed for ever');
+  assert.equal(C.startRecovery(s, 10_000_000), 'waiting', 'and starting again begins a fresh wait');
+  const u = await pinned(); C.startRecovery(u, 10_000_000); assert.equal(C.recoveryState(u, 10_000_000 + C.RECOVERY_MS + 60_000), 'ready');
+  assert.equal(C.recoveryState(u, 10_000_000 + C.RECOVERY_MS + C.RECOVERY_WINDOW_MS + 1), 'none');
+  C.cancelRecovery(u); assert.equal(C.recoveryState(u, 10_000_000 + C.RECOVERY_MS + 60_000), 'none', 'Back on the wait screen cancels it');
   const t = await pinned(); C.startRecovery(t, 10_000_000); t.lock.recoverAt = 10_000_000 + 999 * 60_000; // far in the future
   assert.equal(C.recoveryState(t, 10_000_000), 'waiting'); assert.equal(C.startRecovery(t, 10_000_000), 'waiting'); assert.equal(t.lock.recoverAt, 10_000_000 + C.RECOVERY_MS);
   assert.equal(await C.checkPin(t, '2468', 11_000_000), 'ok'); assert.equal(t.lock.recoverAt, undefined);
   assert.equal(C.startRecovery({ lock: null }), 'none');
   assert.equal(C.RECOVERY_MS, 600_000, 'the strings promise ten minutes');
+});
+
+// ---- found by the independent audit (4 Dec) ----
+import { KEY as K2, load as load2, save as save2, takeConflict, cleanName as cn, createProfile as cp2 } from '../src/progress/store.js';
+const mem2 = () => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) }; };
+test('two tabs: a stale tab cannot overwrite what another tab saved', () => {
+  const st = mem2(), a = load2(st), b = load2(st);
+  cp2(a, { name: 'Sam', age: '5-6', language: 'en' }); assert.equal(save2(st, a), true);
+  assert.equal(save2(st, b), false, 'tab B still holds the old copy and is refused'); assert.equal(takeConflict(), true);
+  assert.equal(load2(st).profiles.length, 1, 'Sam is still saved');
+  const b2 = load2(st); cp2(b2, { name: 'Mia', age: '5-6', language: 'en' }); assert.equal(save2(st, b2), true, 'after reloading, tab B saves normally');
+  assert.equal(load2(st).profiles.length, 2);
+});
+test('names: invisible and direction-changing characters are refused, look-alikes are duplicates', () => {
+  for (const bad of ['Mia‮evil', 'Mia​', 'Mi⁦a']) assert.equal(cn(bad).ok, false, JSON.stringify(bad));
+  assert.equal(cn('తెలుగు').ok, true); assert.equal(cn('मिया').ok, true); assert.equal(cn('ليلى').ok, true);
+  const s = load2(mem2()); cp2(s, { name: 'Zoé', age: '5-6', language: 'en' }); // e + combining acute
+  assert.equal(cp2(s, { name: 'Zoé', age: '5-6', language: 'en' }).code, 'err.dupe');
 });

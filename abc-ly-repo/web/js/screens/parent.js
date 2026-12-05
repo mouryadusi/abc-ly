@@ -1,6 +1,6 @@
 // Grown-ups area: progress and weekly practice, controls, family voice recordings, children, settings and
 // a plain statement of what is and is not verified in this build.
-import { langCtx, app, view, $, esc, ic, T, TP, page, persist, go, today, chars, fontOf, langName, langChips, applyUi, applyTheme, uiLang, activeProfile, stars3, avatar, CODES, DIR, UI_LANGS, NATIVE, rng } from '../core.js';
+import { langCtx, app, view, $, esc, ic, T, TP, page, store, persist, go, today, chars, fontOf, langName, langChips, applyUi, applyTheme, uiLang, activeProfile, stars3, avatar, CODES, DIR, UI_LANGS, NATIVE, rng } from '../core.js';
 import { read as readDiag, clear as clearDiag, asText } from '../../../src/progress/diag.js';
 import { forgetBackup, loadStatus, deleteProfile, updateProfile, summarize, exportProfile, eraseEverything, isMastered, AGE_BANDS, BUDDIES, MAX_CHILDREN } from '../../../src/progress/store.js';
 import { importProfile, MAX_BYTES } from '../../../src/progress/backup.js';
@@ -32,7 +32,7 @@ function langDir() {
 <p class="caption" id="langn" role="status" aria-live="polite">${n ? TP('lang.count', n) : T('lang.none')}</p><ul class="lang-list">${rows}</ul></fieldset>`;
 }
 function diagBlock() {
-  const list = readDiag(localStorage);
+  const list = readDiag(store);
   return `<h3>${T('diag.title')}</h3><p class="caption">${T('diag.lede')}</p>${list.length ? `<pre class="diag" dir="ltr" tabindex="0">${esc(asText(list))}</pre><button class="btn btn--parent btn--quiet btn--small" data-act="diagclear">${T('diag.clear')}</button>` : `<p>${T('diag.none')}</p>`}`;
 }
 const radios = (name, values, cur, label) => `<div class="chips">${values.map(v => `<label class="chip"><input type="radio" name="${name}" value="${v}"${v === cur ? ' checked' : ''}><span>${label(v)}</span></label>`).join('')}</div>`;
@@ -140,13 +140,13 @@ export const actions = {
   askdel() { app.ui.confirm = 'del'; vParent(); },
   askerase() { app.ui.confirm = 'erase'; vParent(); },
   cancel() { app.ui.confirm = ''; vParent(); },
-  del(b) { deleteProfile(app.S, b.dataset.id); app.ui.confirm = ''; app.ui.pc = null; app.ui.lang = app.ui.ch = null; app.S.last = null; persist(); forgetBackup(localStorage); app.S.profiles.length ? vParent() : go('welcome'); },
+  del(b) { deleteProfile(app.S, b.dataset.id); app.ui.confirm = ''; app.ui.pc = null; app.ui.lang = app.ui.ch = null; app.S.last = null; persist(); forgetBackup(store); app.S.profiles.length ? vParent() : go('welcome'); },
   async 'erase-all'() {
-    app.S = eraseEverything(localStorage); applyTheme(); applyUi();
+    app.S = eraseEverything(store); applyTheme(); applyUi();
     Object.assign(app.ui, { confirm: '', pc: null, pl: null, vl: null, lang: null, ch: null, game: null, ob: null, gate: false });
     await clearClips(); go('welcome');
   },
-  diagclear() { clearDiag(localStorage); vParent(); },
+  diagclear() { clearDiag(store); vParent(); },
   langfav(b) { toggleFavourite(app.S.prefs, b.dataset.c); persist(); vParent(); },
   languse(b) { if (!UI_LANGS.includes(b.dataset.c)) return; app.S.prefs.ui = b.dataset.c; noteRecent(app.S.prefs, b.dataset.c); applyUi(); persist(); app.route(); },
   extra() { grantExtra(app.S, current().id, today()); persist(); vParent(); },

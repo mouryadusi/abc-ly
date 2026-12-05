@@ -18,3 +18,6 @@ test('non-Error values, corrupt stored data and failing storage never throw', ()
   assert.equal(record({ getItem: () => null, setItem() { throw new Error('full'); } }, new Error('x')), false);
 });
 test('clear and erase-everything remove the log', () => { const st = mem(); record(st, new Error('x')); clear(st); assert.equal(st.d[DIAG_KEY], undefined); record(st, new Error('y')); eraseEverything(st); assert.equal(st.d[DIAG_KEY], undefined); });
+
+import { redact as redact2 } from '../src/progress/diag.js';
+test('redaction ignores letter case', () => { assert.equal(redact2('Error for ANNA and anna and Anna', ['Anna']).includes('anna'), false); assert.equal(redact2('x ANNA y', ['Anna']), 'x [name] y'); });

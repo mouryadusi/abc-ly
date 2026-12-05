@@ -1,6 +1,6 @@
 // ABC LY web app: start-up, routing and events. Screens are in ./screens; learning rules are in ../../src.
 import { record } from '../../src/progress/diag.js';
-import { app, view, T, persist, go, today, activeProfile, applyTheme, applyUi, cleanup, CODES, UI_LANGS, ic } from './core.js';
+import { app, view, T, store, persist, go, today, activeProfile, applyTheme, applyUi, cleanup, CODES, UI_LANGS, ic } from './core.js';
 import { load } from '../../src/progress/store.js';
 import { validateLanguage } from '../../src/content/validate.js';
 import { validateWords } from '../../src/content/words.js';
@@ -22,10 +22,11 @@ const ROUTES = {
   play: play.vPlay, rewards: rewards.vRewards, gate: gate.vGate, parent: parent.vParent, break: gate.vBreak,
 };
 const CHILD_ROUTES = ['home', 'letter', 'play', 'rewards'];
-const routeName = () => { const r = location.hash.slice(1); return ROUTES[r] ? r : 'home'; };
+// Object.hasOwn: a hash such as #constructor must not count as a route (it used to stop the time limit from counting).
+const routeName = () => { const r = location.hash.slice(1); return Object.hasOwn(ROUTES, r) ? r : 'home'; };
 
 const names = () => (app.S?.profiles ?? []).map(p => p.name);
-const note = (e, where) => { try { record(localStorage, e, { where, names: names() }); } catch { /* diagnostics must never break the app */ } };
+const note = (e, where) => { try { record(store, e, { where, names: names() }); } catch { /* diagnostics must never break the app */ } };
 window.addEventListener('error', e => note(e.error ?? e.message, 'error'));
 window.addEventListener('unhandledrejection', e => note(e.reason ?? 'rejected promise', 'promise'));
 // If a screen throws, the child sees a calm message and a retry button, not a blank page. Saved data is untouched.
@@ -54,8 +55,11 @@ app.route = route;
 const topbar = '<header class="topbar"><div class="brand"><img src="assets/logo.svg" alt=""><span dir="ltr">ABC LY</span></div></header>';
 const optional = async url => { try { const r = await fetch(url); return r.ok ? await r.json() : null; } catch { return null; } };
 async function boot() {
-  app.S = load(localStorage); applyTheme(); applyUi();
+  app.S = load(store); applyTheme(); applyUi();
   view.innerHTML = `${topbar}<main class="content loading" aria-busy="true">${lipi('think')}<p class="caption" role="status">${T('load.busy')}</p><div class="tiles">${'<div class="skeleton sk-tile"></div>'.repeat(12)}</div></main>`;
+  // One wave of requests: lessons, words and stroke files for every language start together (the build also preloads them),
+  // instead of lessons first and extras only after they arrive.
+  const extras = CODES.map(c => Promise.all([optional(`../content/words/${c}.json`), optional(`../content/strokes/${c}.json`)]));
   try {
     const all = await Promise.all(CODES.map(async c => { const r = await fetch(`../content/${c}.json`); if (!r.ok) throw new Error(c); return r.json(); }));
     for (const l of all) { const e = validateLanguage(l); if (e.length) throw new Error(e[0]); app.LANGS[l.code] = l; }
@@ -63,8 +67,8 @@ async function boot() {
     view.innerHTML = `${topbar}<main class="content"><section class="hero">${lipi('think')}<h1>${T('err.loadTitle')}</h1><p class="lede">${T('err.loadBody')}</p><div><button class="btn" data-act="retry">${ic('refresh')}${T('act.retry')}</button></div></section></main>`; return;
   }
   // Extras: lessons still work if these are missing. Stroke data is used only when it carries a valid approval.
-  await Promise.all(CODES.map(async c => {
-    const [w, s] = await Promise.all([optional(`../content/words/${c}.json`), optional(`../content/strokes/${c}.json`)]);
+  await Promise.all(CODES.map(async (c, i) => {
+    const [w, s] = await extras[i];
     if (w && validateWords(app.LANGS[c], w).length === 0) app.WORDS[c] = w;
     app.STROKES[c] = new Map((Array.isArray(s?.strokeSets) ? s.strokeSets : []).filter(x => isApproved(x) && frameMatches(x, app.LANGS[c])).map(x => [x.char, x]));
   }));
@@ -74,7 +78,7 @@ async function boot() {
   route();
   startClock();
   // Inside the iOS app every file is already bundled, and WKWebView does not run service workers on its custom scheme.
-  if ('serviceWorker' in navigator && !app.native) navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is optional */ });
+  if ('serviceWorker' in navigator && !app.native) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { /* offline support is optional */ });
 }
 // Counts practice time only while a learning screen is visible and someone has touched it recently.
 export const TICK = 5, IDLE_MS = 90_000;
@@ -82,12 +86,24 @@ let lastInput = Date.now(), clock;
 function startClock() {
   clearInterval(clock);
   clock = setInterval(() => {
+    lockIfIdle();
     const p = app.S && activeProfile(app.S), r = routeName();
     if (!p || !CHILD_ROUTES.includes(r) || document.visibilityState !== 'visible' || Date.now() - lastInput > IDLE_MS) return;
     addSeconds(app.S, p.id, today(), TICK); persist();
     if (timeUp(app.S, p.id, today())) go('break');
   }, TICK * 1000);
 }
+// The grown-ups area locks again after 5 minutes without a touch, and whenever the app goes to the background.
+export const GATE_IDLE_MS = 5 * 60_000;
+function lockGate() { if (!app.ui.gate) return; app.ui.gate = false; if (['parent', 'add'].includes(routeName())) go('gate'); }
+function lockIfIdle() { if (app.ui.gate && Date.now() - lastInput > GATE_IDLE_MS) lockGate(); }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') lockGate(); });
+// Another tab or window changed the saved data: take its version instead of overwriting it with ours later.
+addEventListener('storage', e => {
+  if (e.storageArea !== localStorage || (e.key !== null && e.key !== 'abcly:v2')) return;
+  if (!app.S || Object.keys(app.LANGS).length !== CODES.length) return;
+  app.S = load(store); applyTheme(); applyUi(); route();
+});
 for (const e of ['pointerdown', 'pointermove', 'keydown']) addEventListener(e, () => { lastInput = Date.now(); }, { passive: true });
 
 // ---------- events ----------

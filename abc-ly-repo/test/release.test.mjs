@@ -12,6 +12,7 @@ test('dependency rules: none today; if added they must be exact and locked', () 
 });
 test('the release ZIP is deterministic and the manifest records its hash, reproducibility and a clean scan', () => {
   const o1 = fs.mkdtempSync(path.join(os.tmpdir(), 'abcly-r1-')), o2 = fs.mkdtempSync(path.join(os.tmpdir(), 'abcly-r2-'));
+  process.env.ALLOW_DIRTY_RELEASE = '1';   // this test builds from whatever is checked out; the dirty-tree refusal is a release-time rule
   const a = release(o1), b = release(o2); assert.ok(a.ok, a.problems?.join()); assert.ok(b.ok);
   assert.equal(a.manifest.artifact.sha256, b.manifest.artifact.sha256, 'same source, same ZIP bytes');
   const m = JSON.parse(fs.readFileSync(path.join(o1, 'RELEASE-MANIFEST.json'), 'utf8'));

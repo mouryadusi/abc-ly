@@ -53,7 +53,7 @@ export function approvalErrors(inv) {
   if (!inv.source?.title || !inv.source?.publisher) e.push('a source (title and publisher) is required');
   if (!r.author?.trim() || !r.reviewer?.trim()) e.push('an author and a reviewer are required');
   else if (r.author.trim().toLowerCase() === r.reviewer.trim().toLowerCase()) e.push('the reviewer must be a different person from the author');
-  if (/^(ai|model|machine|claude|gpt|llm|bot)/i.test(`${r.author} ${r.reviewer}`.trim())) e.push('an AI cannot author or approve an inventory');
+  if (isAiName(r.author) || isAiName(r.reviewer)) e.push('an AI cannot author or approve an inventory');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date ?? '')) e.push('a review date is required');
   if (r.hash !== hash(inv)) e.push('the inventory changed after it was approved');
   return [...e, ...validateInventory(inv)];
@@ -61,7 +61,9 @@ export function approvalErrors(inv) {
 export const isApprovedInventory = inv => approvalErrors(inv).length === 0;
 
 // ---- workflow: draft -> in-review -> approved, with versions and an approval history ----
-const AI = /^(ai|model|machine|claude|gpt|llm|bot)\b/i;
+// Names that identify an AI system. Whole words only ("Aisha" and "Botha" are people), and checked on the author and the reviewer separately.
+const AI = /\b(ai|a\.i\.|model|machine|claude|gpt[-\s\d.]*|llm|bot|chatbot|assistant|copilot|gemini)\b/i;
+export const isAiName = n => AI.test(String(n ?? ''));
 const clean = n => (n ?? '').trim().replace(/\s+/g, ' ');
 const same = (a, b) => clean(a).toLowerCase() === clean(b).toLowerCase();
 const push = (inv, action, by, on, note = '') => { (inv.history ??= []).push({ version: inv.version, action, by: clean(by), on, hash: hash(inv), note }); };
@@ -117,6 +119,9 @@ export function importInventory(text) {
   let inv; try { inv = JSON.parse(text); } catch { return { ok: false, errors: ['not valid JSON'] }; }
   if (!inv || typeof inv !== 'object' || Array.isArray(inv) || !Array.isArray(inv.groups) || !inv.review || typeof inv.tag !== 'string') return { ok: false, errors: ['not an ABC LY inventory file'] };
   const e = validateInventory(inv), warnings = [];
+  if (!['draft', 'in-review', 'approved'].includes(inv.review.status)) e.push('unknown review status');
+  if (!Number.isInteger(inv.version) || inv.version < 1) e.push('the version must be a whole number from 1');
+  if (inv.history !== undefined && (!Array.isArray(inv.history) || inv.history.some(h => !h || !Number.isInteger(h.version)))) e.push('the history is malformed');
   if (inv.integrity && inv.integrity !== integrityOf(inv)) e.push('the file was changed after it was exported (integrity check failed)');
   if (!inv.integrity) warnings.push('no integrity value; the file cannot be checked for tampering');
   if (inv.review.status === 'approved' && approvalErrors(inv).length) e.push('the file claims to be approved but is not: ' + approvalErrors(inv).join('; '));

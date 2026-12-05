@@ -45,13 +45,13 @@ export const clearPin = s => { s.lock = null; };
 // "Forgot PIN" with no account cannot be proven, so it is slowed down instead: the reset has to be started, then
 // the grown-up comes back after RECOVERY_MS and answers a question. A child who knows the sum still has to wait,
 // and has to remember to come back. This keeps young children out; it is not protection against a determined older child.
-export const RECOVERY_MS = 10 * 60_000;
+export const RECOVERY_MS = 10 * 60_000, RECOVERY_WINDOW_MS = 30 * 60_000; // ready for 30 minutes after the wait, then it must be started again
 export function startRecovery(s, now = Date.now()) {
   if (!s.lock?.hash) return 'none';
   // A clock moved backwards cannot shorten the wait: anything further away than the wait itself is reset.
-  if (!s.lock.recoverAt || s.lock.recoverAt - now > RECOVERY_MS) s.lock.recoverAt = now + RECOVERY_MS;
+  if (!s.lock.recoverAt || s.lock.recoverAt - now > RECOVERY_MS || now > s.lock.recoverAt + RECOVERY_WINDOW_MS) s.lock.recoverAt = now + RECOVERY_MS;
   return now >= s.lock.recoverAt ? 'ready' : 'waiting';
 }
-export const recoveryState = (s, now = Date.now()) => !s.lock?.recoverAt ? 'none' : now >= s.lock.recoverAt && s.lock.recoverAt - now <= RECOVERY_MS ? 'ready' : 'waiting';
+export const recoveryState = (s, now = Date.now()) => !s.lock?.recoverAt || now > s.lock.recoverAt + RECOVERY_WINDOW_MS ? 'none' : now >= s.lock.recoverAt && s.lock.recoverAt - now <= RECOVERY_MS ? 'ready' : 'waiting';
 export function finishRecovery(s, now = Date.now()) { if (recoveryState(s, now) !== 'ready') return false; s.lock = null; return true; }
 export const cancelRecovery = s => { if (s.lock) delete s.lock.recoverAt; };

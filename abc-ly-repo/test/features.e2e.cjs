@@ -101,7 +101,7 @@ ok('an edited file cannot inject markup or unknown fields',!!zed&&zed.age==='5-6
 // ---- PIN ----
 await pg.fill('#pin1','12a4');await pg.click('#pinForm [type=submit]');await pg.waitForFunction(()=>document.querySelector('#pinErr').textContent);ok('a PIN must be 4 to 6 digits',(await pg.textContent('#pinErr'))===S_['ctl.pinBad']);
 await pg.fill('#pin1','2468');await pg.click('#pinForm [type=submit]');await pg.waitForSelector('[data-act=pinoff]');
-const raw=await pg.evaluate(()=>localStorage.getItem('abcly:v2'));ok('the PIN is stored only as a salted hash',!raw.includes('2468')&&JSON.parse(raw).lock.hash.length===64&&JSON.parse(raw).lock.salt.length===32);
+const raw=await pg.evaluate(()=>localStorage.getItem('abcly:v2'));ok('the PIN is stored only as a salted hash',!/(^|[^0-9a-f])2468([^0-9a-f]|$)/.test(raw)&&JSON.parse(raw).lock.hash.length===64&&JSON.parse(raw).lock.salt.length===32);
 await home(pg);await pg.click('.tab[data-go=parent]');await pg.waitForSelector('#gateForm');
 ok('the grown-ups area now asks for the PIN, hidden while typed',(await pg.textContent('label[for=ga]')).trim()===S_['gate.pin']&&await pg.getAttribute('#ga','type')==='password');
 await pg.evaluate(()=>location.hash='#add');await pg.waitForSelector('#gateForm');ok('adding a child cannot skip the gate',await pg.locator('#setup').count()===0);

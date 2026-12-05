@@ -24,6 +24,8 @@ export function moduleGraph(root, entry) {
   };
   walkMods(entry); return [...seen];
 }
+// Data files app.js fetches at start; preloading lets them download beside the scripts instead of after them.
+const contentUrls = () => ['en', 'te', 'hi', 'ar'].flatMap(c => [`../content/${c}.json`, `../content/words/${c}.json`, `../content/strokes/${c}.json`]);
 export function build(out = path.join(ROOT, 'dist')) {
   out = path.resolve(out);
   const marker = path.join(out, '.abcly-build');
@@ -46,7 +48,7 @@ export function build(out = path.join(ROOT, 'dist')) {
   // Start-up speed: the app is plain ES modules, which a browser discovers one level at a time (each file's imports only
   // after the file arrives). Listing the whole import graph up front lets it fetch them all in parallel.
   const idx = path.join(out, 'web/index.html'), graph = moduleGraph(out, 'web/js/app.js');
-  fs.writeFileSync(idx, fs.readFileSync(idx, 'utf8').replace('<script type="module" src="js/app.js"></script>', graph.map(f => `<link rel="modulepreload" href="${path.posix.relative('web', f)}">`).join('\n') + '\n<script type="module" src="js/app.js"></script>'));
+  fs.writeFileSync(idx, fs.readFileSync(idx, 'utf8').replace('<script type="module" src="js/app.js"></script>', [...graph.map(f => `<link rel="modulepreload" href="${path.posix.relative('web', f)}">`), ...contentUrls().map(u => `<link rel="preload" href="${u}" as="fetch" crossorigin>`)].join('\n') + '\n<script type="module" src="js/app.js"></script>'));
   // A manifest of every shipped file with its hash. It holds no dates, paths or machine details, so the same
   // source always gives the same manifest; `npm run build:verify` and the release check rely on that.
   fs.writeFileSync(path.join(out, 'BUILD-MANIFEST.json'), JSON.stringify(manifest(out, v), null, 1) + '\n');
