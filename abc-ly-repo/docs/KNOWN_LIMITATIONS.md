@@ -7,3 +7,13 @@
 - Cold start 3.3 s under throttled lab conditions, dominated by sequential ES-module loading; no bundler (a build tool could not be added offline). Real-device performance unmeasured.
 - No App Store screenshots, listing text approvals, age-rating submission, signing, archive or upload.
 - Privacy policy and terms are unreviewed drafts.
+
+## Added 4 Dec 2026
+- Writing stages need a pointer (finger, pen or mouse); there is no keyboard or switch-control path.
+- Game answers are not announced to screen readers; focus moves on each answer.
+- No "update available" prompt for the web version; the service worker updates when the app is closed.
+- With storage blocked by the browser the app runs from memory and progress is lost on close, with no notice yet.
+- "Mastered" counts two self-graded "I wrote it" taps.
+- The PIN verifier is not in the iOS Keychain / Android Keystore.
+- First-visit download is about 914 KB uncompressed (about 680 KB if the host compresses), of which about 480 KB are Telugu, Hindi and Arabic fonts fetched as soon as their text appears. In the native app these files are local.
+- No Android or iOS project exists; the Mac and Android scripts have never run.

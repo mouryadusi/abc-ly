@@ -57,3 +57,17 @@ Logs are in `test-reports/`.
 | `node scripts/release-check.mjs` | exits 1 by design: open human/external items remain |
 No tests were deleted or skipped. Tests changed during this work are disclosed in CHANGELOG.md.
 Not tested: real devices, Safari, Firefox, screen readers, Android, iOS native build, Supabase, authentication (none exists).
+
+
+## Full run, 5 Dec 2026 (after the audit fixes; headless Chromium, Node 22, local Postgres 16) — logs in `test-reports/`
+| Source of result | Command | Result |
+|---|---|---|
+| Automated, Node | `npm test` | 207 of 207 pass, 0 skipped |
+| Automated, headless Chromium | `npm run test:e2e` | 651 checks in 14 suites, all pass: prototype 12, author 23, design system 16, app 83, i18n 16, i18n screens 304, features 55, offline 15, native 4, languages 21, educator 25, accessibility 65, performance 6, security 6 |
+| Automated, local PostgreSQL (not Supabase) | `npm run db:test` | all pass |
+| Automated, build | `npm run build:verify`, `npm run release` | identical rebuilds; deterministic ZIP; secret scan clean |
+| Simulator | none run | – |
+| Physical device | none run | – |
+| External independent review | none | an AI read-only review (not independent in the professional sense) is in `SECURITY_AUDIT_2026-12-04.md` |
+These sources are reported separately on purpose; there is no single completion percentage.
+Tests changed this round (none deleted or skipped): grade test now advances the day between passes and a new test covers same-day repeats; PIN-recovery test expects an unfinished reset to expire and Back to cancel it; release test sets `ALLOW_DIRTY_RELEASE`; features e2e "PIN stored only as a salted hash" now looks for the bare PIN as a value, because the old substring check could match four digits inside random hex (it failed once in a run). The perf test now measures the first painted screen and real long tasks (the old long-task check could never fail).

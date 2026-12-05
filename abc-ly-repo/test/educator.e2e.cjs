@@ -37,6 +37,8 @@ await pg.reload();await pg.waitForSelector('body[data-ready]');ok('work survives
 await pg.context().close();
 // a different browser opens the downloaded file; tampering is caught
 pg=await open();await pg.click('summary');await pg.fill('#paste',text);await pg.click('#load');ok('the exported file opens elsewhere with its approval and passes the integrity check',(await pg.textContent('#f-status'))==='approved'&&(await pg.textContent('#ok')).includes('integrity check passed'),await pg.textContent('#loaderr'));
+{const other=JSON.parse(text);delete other.integrity;other.review={status:'draft',author:'Someone',reviewer:'',date:'',hash:''};other.groups[0].title='Changed title';let msg='';pg.once('dialog',d=>{msg=d.message();d.dismiss()});
+await pg.fill('#paste',JSON.stringify(other));await pg.click('#load');ok('opening a different file asks before replacing the saved draft, and declining changes nothing',/replaces your saved draft/.test(msg)&&(await pg.textContent('#f-status'))==='approved',{msg});}
 const t=JSON.parse(text);t.groups[0].characters[0].ch='இ';await pg.fill('#paste',JSON.stringify(t));await pg.click('#load');ok('a file edited after approval is refused',(await pg.textContent('#loaderr')).includes('integrity'));
 const forged=JSON.parse(text);forged.groups[0].characters.pop();delete forged.integrity;await pg.fill('#paste',JSON.stringify(forged));await pg.click('#load');ok('a file that claims approval but no longer matches is refused even without an integrity value',(await pg.textContent('#loaderr')).includes('not'));
 await pg.fill('#paste','nonsense');await pg.click('#load');ok('nonsense is refused',(await pg.textContent('#loaderr')).includes('not valid JSON'));

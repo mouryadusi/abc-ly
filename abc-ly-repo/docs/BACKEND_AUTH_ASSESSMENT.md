@@ -34,3 +34,7 @@ locally; none of the application side exists, and no real Supabase project has e
 
 ## Not claimed
 No backend feature is described as working. The SQL has not run on Supabase.
+
+
+## Re-review 4 Dec 2026
+Decision unchanged: **version 1.0 is offline-first with no accounts and no backend.** Nothing in the app calls a server, so there is no authentication or server authorisation to test. The local Postgres checks (`npm run db:test`) test the Supabase-style schema and row-level-security SQL on a local database only; they prove nothing about a hosted Supabase project, sign-in, sessions, rate limits or webhooks. Accounts, cloud sync and subscriptions are D (not built). If they are added, `CHILD_PRIVACY_ASSESSMENT.md`, the privacy policy and the store privacy label all change, and multi-device conflict handling needs design (the revision counter added on 4 Dec is a single-device guard only).

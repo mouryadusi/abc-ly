@@ -2,7 +2,18 @@
 
 Dates are 2026. Version in package.json is 0.3.0; web build id comes from the content hash (see release/RELEASE-MANIFEST.json). Nothing below has been tested on a real device.
 
-## Unreleased (1–3 Dec) — premium web build
+## Unreleased (4–5 Dec) — audit fixes, startup, review and native packages
+### Fixed (found by an independent AI read-only audit; details in docs/SECURITY_AUDIT_2026-12-04.md)
+- Two tabs overwriting each other's data (revision guard + storage sync); URL-hash route bypass of the time limit; "Forgot PIN" staying armed; grown-ups area never re-locking (now locks when hidden and after 5 minutes idle); revision boxes inflated by repeat taps; educator AI-name check; educator import markup injection and silent draft overwrite; names with invisible/bidi characters; blocked storage freezing the loading screen; stale notice after erase; content-file field validation; microphone left open on recorder failure; release allowed on a dirty tree.
+### Performance
+- Static first-paint shell (first contentful paint 2.5 s → 0.96 s in the throttled lab), content files fetched in one parallel wave and preloaded; first painted screen 3.4 s → 2.9 s. The perf harness was corrected: the earlier one stopped timing before the large script fonts downloaded (its 430 KB figure was incomplete; the real first-visit download is 914 KB) and its long-task check could never fail.
+### Added
+- `npm run review:packages` (educator and native-speaker review packages; blank approval forms), `android:configure` / `android:check`, `scripts/mac/ios-build.sh`, docs: MAC_XCODE_EXECUTION_PACKAGE, REAL_DEVICE_QA_CHECKLIST, ANDROID_SETUP, SECURITY_AUDIT_2026-12-04.
+- Tests: 15 new unit tests, browser suites `security.e2e.cjs` (6) and one new educator check.
+### Tests changed (disclosed; none deleted or skipped)
+- See docs/TESTING.md, "Tests changed this round".
+
+## 1–3 Dec — premium web build
 ### Added
 - Redesigned, responsive, RTL-aware interface with a design system, parent gate, profiles, games and revision.
 - 107-language catalog with script, direction and honest status tiers (4 `learning-preview`, rest `planned`; none "fully supported"); search in native script, favourites, coverage dashboard (`web/coverage.html`), `languages:report`, `lang:new`, `lang:status`.

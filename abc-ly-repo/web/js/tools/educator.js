@@ -78,6 +78,9 @@ $('dl').addEventListener('click', () => {
 });
 function load(text) {
   const r = importInventory(text); $('loaderr').textContent = r.ok ? '' : r.errors.join('. ') + '.';
+  // Opening a file replaces the saved draft for that language; say so first when the draft has content.
+  if (r.ok) { let have = null; try { have = JSON.parse(localStorage.getItem('abcly:educator:' + r.inventory.tag) ?? 'null'); } catch { /* unreadable draft */ }
+    if (have?.groups?.length && JSON.stringify(have) !== JSON.stringify(r.inventory) && !confirm(`This replaces your saved draft for ${r.inventory.tag} (version ${have.version ?? 1}) with the file. Continue?`)) { say('', 'Nothing was changed.'); return; } }
   if (r.ok) { open(r.inventory); say('', r.warnings.length ? r.warnings.join(' ') : 'File opened and its integrity check passed.'); save(); }
 }
 $('load').addEventListener('click', () => load($('paste').value));

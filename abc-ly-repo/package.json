@@ -25,7 +25,10 @@
   "lang:new": "node scripts/lang-new.mjs",
   "lang:status": "node scripts/lang-new.mjs --status",
   "perf": "node scripts/perf.mjs",
-  "release": "node scripts/release.mjs"
+  "release": "node scripts/release.mjs",
+  "review:packages": "node scripts/review-packages.mjs",
+  "android:configure": "node scripts/android-configure.mjs",
+  "android:check": "node scripts/android-check.mjs"
  },
  "engines": {
   "node": ">=18"
