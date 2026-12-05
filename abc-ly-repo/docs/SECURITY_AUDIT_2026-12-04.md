@@ -21,9 +21,9 @@ Scope: web/hybrid app source at the commit after d7160b5. Method: an independent
 | 14 | Names could contain invisible or direction-changing characters, and look-alike names | Low | **Fixed** (refused; NFC comparison). Unit tests incl. Telugu, Hindi, Arabic names |
 | 15 | Diagnostic redaction was case-sensitive | Low | **Fixed**. Remaining: one-letter names are not redacted; the download file name contains the child's name (the parent's own device) |
 | 16 | Content files were not strictly validated (`code`, `font`, `speechLang` end up in HTML attributes) | Low (shipped content only) | **Fixed** (format checks) |
-| 17 | Memory game can stick after Back/Forward within 900 ms | Low | **Not fixed** |
+| 17 | Memory game can stick after Back/Forward within 900 ms | Low | **Fixed** (5 Dec). Browser test fails without the fix |
 | 18 | Release script allowed a dirty tree | Low | **Fixed** (refuses unless `ALLOW_DIRTY_RELEASE=1`) |
-| 19 | PIN throttle is 5 tries per 30 s with no escalation; `window.__t.state()` exposes state (incl. the PIN hash) to any script on the page | Low-Medium | **Not fixed.** The hash can be brute-forced offline by anyone who can read device storage (4-6 digits). A native build should keep the PIN verifier in the iOS Keychain/Android Keystore (not done) |
+| 19 | PIN throttle is 5 tries per 30 s with no escalation; `window.__t.state()` exposes state (incl. the PIN hash) to any script on the page | Low-Medium | **Partly fixed** (5 Dec): each round of five wrong tries now doubles the pause up to 1 hour (unit test). **Not fixed:** the state hook remains (tests use it). The hash can be brute-forced offline by anyone who can read device storage (4-6 digits). A native build should keep the PIN verifier in the iOS Keychain/Android Keystore (not done) |
 | 20 | Microphone stream could stay open if the recorder failed to start | Low | **Fixed** |
 
 ## Residual risks (not fixed, must be disclosed)

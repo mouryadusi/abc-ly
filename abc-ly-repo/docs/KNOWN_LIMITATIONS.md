@@ -13,6 +13,7 @@
 - Game answers are not announced to screen readers; focus moves on each answer.
 - No "update available" prompt for the web version; the service worker updates when the app is closed.
 - With storage blocked by the browser the app runs from memory and progress is lost on close, with no notice yet.
+- PIN pause escalates (30 s doubling to 1 h), but a 4-6 digit PIN hash is still brute-forceable offline.
 - "Mastered" counts two self-graded "I wrote it" taps.
 - The PIN verifier is not in the iOS Keychain / Android Keystore.
 - First-visit download is about 914 KB uncompressed (about 680 KB if the host compresses), of which about 480 KB are Telugu, Hindi and Arabic fonts fetched as soon as their text appears. In the native app these files are local.

@@ -31,6 +31,14 @@ await pg.evaluate(()=>{const s=JSON.parse(localStorage['abcly:v2']);s.profiles.p
 await pg2.waitForFunction(n=>window.__t.state().profiles.length>n,before,{timeout:4000}).catch(()=>{});
 ok('a change saved in one tab appears in the other instead of being overwritten later',(await pg2.evaluate(()=>window.__t.state().profiles.length))===before+1);
 
+// memory game: leaving after a mismatched pair must not leave the deck frozen
+await pg.click('.tab[data-go=play]');await pg.click('[data-act=games]').catch(()=>{});await pg.click('[data-act=game][data-g=pairs]');await pg.waitForSelector('.cardface');
+await pg.evaluate(()=>{const g=window.__t.game().m;const d=g.deck;let a=0,b=d.findIndex((c,i)=>i>0&&c.ch!==d[0].ch);document.querySelectorAll('.cardface')[a].click();document.querySelectorAll('.cardface')[b].click()});
+await pg.evaluate(()=>{location.hash='#home'});await pg.waitForSelector('.tile');await pg.evaluate(()=>{location.hash='#play'});await pg.waitForSelector('.tab[aria-current=page]');
+await pg.click('[data-act=game][data-g=pairs]').catch(()=>{});await pg.waitForSelector('.cardface');
+ok('memory game: going away right after a mismatched pair does not freeze the deck',(await pg.evaluate(()=>window.__t.game().m.open.length))<2);
+await pg.evaluate(()=>{location.hash='#home'});await pg.waitForSelector('.tile');
+
 // grown-ups area locks when the app is hidden
 await pg.bringToFront();
 await pg.click('.tab[data-go=parent]');await pg.waitForSelector('#gateForm');await pg.fill('#ga',await sum(pg));await pg.click('#gateForm [type=submit]');await pg.waitForSelector('.meter');

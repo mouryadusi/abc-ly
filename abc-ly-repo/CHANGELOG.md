@@ -5,6 +5,8 @@ Dates are 2026. Version in package.json is 0.3.0; web build id comes from the co
 ## Unreleased (4–5 Dec) — audit fixes, startup, review and native packages
 ### Fixed (found by an independent AI read-only audit; details in docs/SECURITY_AUDIT_2026-12-04.md)
 - Two tabs overwriting each other's data (revision guard + storage sync); URL-hash route bypass of the time limit; "Forgot PIN" staying armed; grown-ups area never re-locking (now locks when hidden and after 5 minutes idle); revision boxes inflated by repeat taps; educator AI-name check; educator import markup injection and silent draft overwrite; names with invisible/bidi characters; blocked storage freezing the loading screen; stale notice after erase; content-file field validation; microphone left open on recorder failure; release allowed on a dirty tree.
+### Also fixed on 5 Dec
+- Memory game freezing after leaving on a mismatch; PIN pause now escalates (30 s doubling, cap 1 hour).
 ### Performance
 - Static first-paint shell (first contentful paint 2.5 s → 0.96 s in the throttled lab), content files fetched in one parallel wave and preloaded; first painted screen 3.4 s → 2.9 s. The perf harness was corrected: the earlier one stopped timing before the large script fonts downloaded (its 430 KB figure was incomplete; the real first-visit download is 914 KB) and its long-task check could never fail.
 ### Added

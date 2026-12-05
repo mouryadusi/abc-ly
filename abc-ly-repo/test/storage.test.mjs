@@ -79,3 +79,13 @@ test('names: invisible and direction-changing characters are refused, look-alike
   const s = load2(mem2()); cp2(s, { name: 'Zoé', age: '5-6', language: 'en' }); // e + combining acute
   assert.equal(cp2(s, { name: 'Zoé', age: '5-6', language: 'en' }).code, 'err.dupe');
 });
+
+test('PIN pause doubles with each round of five wrong tries, is capped at an hour, and a correct PIN resets it', async () => {
+  const s = await pinned(); let now = 20_000_000; const round = async () => { let r; for (let i = 0; i < C.MAX_FAILS; i++) r = await C.checkPin(s, '0000', now); return r; };
+  assert.equal(await round(), 'locked'); assert.equal(s.lock.until - now, 30_000);
+  now = s.lock.until + 1; assert.equal(await round(), 'locked'); assert.equal(s.lock.until - now, 60_000);
+  now = s.lock.until + 1; await round(); assert.equal(s.lock.until - now, 120_000);
+  for (let k = 0; k < 12; k++) { now = s.lock.until + 1; await round(); } assert.equal(s.lock.until - now, C.MAX_LOCK_MS);
+  now = s.lock.until + 1; assert.equal(await C.checkPin(s, '2468', now), 'ok'); assert.equal(s.lock.strikes, 0);
+  assert.equal(await round(), 'locked'); assert.equal(s.lock.until - now, 30_000, 'back to the first pause');
+});

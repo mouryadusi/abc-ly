@@ -14,10 +14,10 @@ Each row: what is blocked, the evidence, and the exact action. "You" means the p
 | 8 | Telugu, Hindi, Arabic interface text unreviewed | `src/i18n/review.json` all `draft` | Send `review-packages/native-speaker-*` to native speakers. Reviewers |
 | 9 | Only 4 of 107 languages have content; fonts for others not verified | Catalog tiers | Per-language content, font and review work; keep status "planned" until done. Owner / educators |
 | 10 | No legal review of privacy notice, terms, COPPA/GDPR-K/DPDP, Kids Category | Drafts only | Engage a lawyer with `docs/CHILD_PRIVACY_ASSESSMENT.md`. You |
-| 11 | No independent security review or penetration test | AI self-review only | Commission a mobile/web security review; fix findings 10, 11, 17, 19 meanwhile. You |
+| 11 | No independent security review or penetration test | AI self-review only | Commission a mobile/web security review; fix findings 10 and 11 meanwhile (19 is only partly fixed). You |
 | 12 | No VoiceOver/TalkBack/Dynamic Type testing | Automated DOM checks only | Section G of the QA checklist. Testers |
 | 13 | No hosted privacy/support URL, no HTTPS site | Not deployed | Host `dist/`; set URLs in App Store Connect. You |
 | 14 | No App Store screenshots/previews | Need a real build | Capture from the Simulator/device after item 1-2. You |
 | 15 | Accounts, Supabase, sync, subscriptions not built | Decision: 1.0 offline-first (`BACKEND_AUTH_ASSESSMENT.md`) | Needs your commercial decision, a Supabase project and Apple/Google billing accounts. You |
 | 16 | Real-device performance unknown | Lab numbers only (`docs/PERFORMANCE.md`) | Measure on the oldest device (QA checklist H). Testers |
-| 17 | Keyboard/switch path for writing; game announcements; update prompt | Audit findings 10, 11, 8 | Needs a design decision and VoiceOver testing. Engineering after item 2 |
+| 17 | Keyboard/switch path for writing; game announcements; update prompt | Audit findings 10, 11 and 8 | Needs a design decision and VoiceOver testing. Engineering after item 2 |

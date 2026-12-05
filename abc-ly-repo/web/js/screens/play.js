@@ -63,6 +63,7 @@ export function vPlay() {
 <p class="feedback ${q.done ? 'ok' : ''}" id="fb" role="status" aria-live="polite">${q.done ? T('play.order.done') : q.last === 'miss' ? T('play.order.miss') : ''}</p>${q.done ? `<div class="row"><button class="btn" data-act="again">${T('play.again')}</button></div>` : ''}`);
   }
   const m = G.m ??= createGame(buildDeck(chars(code), pairsForAge(p.age)));
+  if (m.open.length === 2) resolveMiss(m); // leaving mid-miss cancels the flip-back timer; without this the deck would ignore every tap
   render(`${head(T('play.pairs.title'))}<p>${T('play.pairs.instr')}</p><div class="deck" id="deck" dir="${l.direction}">${m.deck.map((c, k) => `<button class="cardface" data-act="card" data-i="${k}" lang="${code}" ${font}></button>`).join('')}</div><p id="fb" class="feedback" role="status" aria-live="polite"></p><div id="after" class="row"></div>`);
   paintDeck();
 }

@@ -62,8 +62,8 @@ Not tested: real devices, Safari, Firefox, screen readers, Android, iOS native b
 ## Full run, 5 Dec 2026 (after the audit fixes; headless Chromium, Node 22, local Postgres 16) — logs in `test-reports/`
 | Source of result | Command | Result |
 |---|---|---|
-| Automated, Node | `npm test` | 207 of 207 pass, 0 skipped |
-| Automated, headless Chromium | `npm run test:e2e` | 651 checks in 14 suites, all pass: prototype 12, author 23, design system 16, app 83, i18n 16, i18n screens 304, features 55, offline 15, native 4, languages 21, educator 25, accessibility 65, performance 6, security 6 |
+| Automated, Node | `npm test` | 208 of 208 pass, 0 skipped (final run 5 Dec evening) |
+| Automated, headless Chromium | `npm run test:e2e` | 651 checks in 14 suites, all pass: prototype 12, author 23, design system 16, app 83, i18n 16, i18n screens 304, features 55, offline 15, native 4, languages 21, educator 25, accessibility 65, performance 6, security 7 (final run total 652) |
 | Automated, local PostgreSQL (not Supabase) | `npm run db:test` | all pass |
 | Automated, build | `npm run build:verify`, `npm run release` | identical rebuilds; deterministic ZIP; secret scan clean |
 | Simulator | none run | – |

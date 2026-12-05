@@ -16,7 +16,7 @@ export function grantExtra(s, pid, day, minutes = EXTRA_MINUTES) {
 }
 
 export const PIN_RE = /^\d{4,6}$/;
-export const MAX_FAILS = 5, LOCK_MS = 30_000, ITERATIONS = 120_000;
+export const MAX_FAILS = 5, LOCK_MS = 30_000, MAX_LOCK_MS = 3_600_000, ITERATIONS = 120_000;
 export const pinSupported = () => !!globalThis.crypto?.subtle; // needs https or localhost
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 async function derive(pin, salt, iterations) {
@@ -35,9 +35,10 @@ export async function checkPin(s, pin, now = Date.now()) {
   const l = s.lock;
   if (!l?.hash) return 'wrong';
   if (now < l.until) return 'locked';
-  if (await derive(pin, l.salt, l.iterations) === l.hash) { l.fails = 0; l.until = 0; delete l.recoverAt; return 'ok'; }
+  if (await derive(pin, l.salt, l.iterations) === l.hash) { l.fails = 0; l.until = 0; l.strikes = 0; delete l.recoverAt; return 'ok'; }
   l.fails++;
-  if (l.fails >= MAX_FAILS) { l.fails = 0; l.until = now + LOCK_MS; return 'locked'; }
+  // Each further round of five wrong tries doubles the pause (30 s, 1 min, 2 min ... at most 1 hour). A correct PIN resets it.
+  if (l.fails >= MAX_FAILS) { l.fails = 0; l.strikes = (l.strikes ?? 0) + 1; l.until = now + Math.min(LOCK_MS * 2 ** (l.strikes - 1), MAX_LOCK_MS); return 'locked'; }
   return 'wrong';
 }
 export const clearPin = s => { s.lock = null; };
