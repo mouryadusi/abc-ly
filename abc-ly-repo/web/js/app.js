@@ -54,8 +54,9 @@ app.route = route;
 // ---------- boot ----------
 const topbar = '<header class="topbar"><div class="brand"><img src="assets/logo.svg" alt=""><span dir="ltr">ABC LY</span></div></header>';
 const optional = async url => { try { const r = await fetch(url); return r.ok ? await r.json() : null; } catch { return null; } };
+const stage = s => window.__abcly?.stage(s);   // start-up stage, shown by boot-guard.js if the app fails to start
 async function boot() {
-  app.S = load(store); applyTheme(); applyUi();
+  stage('storage'); app.S = load(store); applyTheme(); applyUi(); stage('content');
   view.innerHTML = `${topbar}<main class="content loading" aria-busy="true">${lipi('think')}<p class="caption" role="status">${T('load.busy')}</p><div class="tiles">${'<div class="skeleton sk-tile"></div>'.repeat(12)}</div></main>`;
   // One wave of requests: lessons, words and stroke files for every language start together (the build also preloads them),
   // instead of lessons first and extras only after they arrive.
@@ -63,20 +64,22 @@ async function boot() {
   try {
     const all = await Promise.all(CODES.map(async c => { const r = await fetch(`../content/${c}.json`); if (!r.ok) throw new Error(c); return r.json(); }));
     for (const l of all) { const e = validateLanguage(l); if (e.length) throw new Error(e[0]); app.LANGS[l.code] = l; }
-  } catch {
+  } catch (e) {
+    note(e, 'boot-content');
     view.innerHTML = `${topbar}<main class="content"><section class="hero">${lipi('think')}<h1>${T('err.loadTitle')}</h1><p class="lede">${T('err.loadBody')}</p><div><button class="btn" data-act="retry">${ic('refresh')}${T('act.retry')}</button></div></section></main>`; return;
   }
+  stage('extras');
   // Extras: lessons still work if these are missing. Stroke data is used only when it carries a valid approval.
   await Promise.all(CODES.map(async (c, i) => {
     const [w, s] = await extras[i];
     if (w && validateWords(app.LANGS[c], w).length === 0) app.WORDS[c] = w;
     app.STROKES[c] = new Map((Array.isArray(s?.strokeSets) ? s.strokeSets : []).filter(x => isApproved(x) && frameMatches(x, app.LANGS[c])).map(x => [x.char, x]));
   }));
-  await loadClipIndex();
+  stage('audio-index'); await loadClipIndex(); stage('screen');
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
   navigator.storage?.persist?.().then(v => { app.persisted = !!v; }).catch(() => {}); // ask the browser not to clear our data
   route();
-  startClock();
+  startClock(); window.__abcly?.booted();
   // Inside the iOS app every file is already bundled, and WKWebView does not run service workers on its custom scheme.
   if ('serviceWorker' in navigator && !app.native) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => { /* offline support is optional */ });
 }
@@ -116,7 +119,7 @@ view.addEventListener('click', e => {
   const b = e.target.closest('[data-go],[data-act]'); if (!b || b.disabled) return;
   if (b.dataset.go === 'play') app.ui.game = null; // the Play button always opens the list of games
   if (b.dataset.go) return go(b.dataset.go);
-  if (b.dataset.act === 'retry') return boot();
+  if (b.dataset.act === 'retry') return boot().catch(failBoot);
   actions[b.dataset.act]?.(b, e);
 });
 view.addEventListener('change', e => {
@@ -132,4 +135,5 @@ view.addEventListener('input', e => inputs[e.target.id]?.(e.target));
 view.addEventListener('submit', e => { e.preventDefault(); submits[e.target.id]?.(e.target); });
 addEventListener('hashchange', () => { cleanup(); if (app.S && Object.keys(app.LANGS).length === CODES.length) route(); });
 window.__t = { state: () => app.S, game: () => app.ui.game };
-boot();
+function failBoot(e) { note(e, 'boot'); window.__abcly?.fail(e); }
+boot().catch(failBoot);

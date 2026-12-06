@@ -3,6 +3,7 @@
 //   npm run ios:check [-- path/to/ios]       exit code 1 if anything fails
 // It reads files only. It cannot tell you the app builds, signs or runs: that needs Xcode.
 import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
+import { checkBundle } from './bundle-check.mjs';
 import { configurePlist, WANTED, FORBIDDEN } from './ios-configure.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const keysOf = xml => [...xml.matchAll(/<key>([^<]+)<\/key>/g)].map(m => m[1]);
@@ -19,6 +20,11 @@ export function check(iosDir) {
   ok('no placeholder bundle identifier', !ids.some(i => /example|com\.company|ionic/i.test(i)), ids.join(', '));
   ok('targets iPhone and iPad', /TARGETED_DEVICE_FAMILY = "1,2";/.test(pbx), 'TARGETED_DEVICE_FAMILY');
   ok('deployment target is set', /IPHONEOS_DEPLOYMENT_TARGET = \d+/.test(pbx));
+  // Version and build number: Apple rejects an upload whose build number was used before. EXPECT_VERSION / EXPECT_BUILD pin the values for a release.
+  const vers = [...new Set([...pbx.matchAll(/MARKETING_VERSION = ([^;]+);/g)].map(m => m[1].trim()))], builds = [...new Set([...pbx.matchAll(/CURRENT_PROJECT_VERSION = ([^;]+);/g)].map(m => m[1].trim()))];
+  ok('one marketing version is set in every configuration', vers.length === 1, vers.join(', ') || 'none'); ok('one build number is set in every configuration', builds.length === 1, builds.join(', ') || 'none');
+  if (process.env.EXPECT_VERSION) ok(`marketing version is ${process.env.EXPECT_VERSION}`, vers[0] === process.env.EXPECT_VERSION, vers.join(', '));
+  if (process.env.EXPECT_BUILD) ok(`build number is ${process.env.EXPECT_BUILD}`, builds[0] === process.env.EXPECT_BUILD, builds.join(', '));
   const plist = read(path.join(app, 'Info.plist')); ok('Info.plist exists', !!plist);
   if (plist) {
     const k = keysOf(plist);
@@ -37,6 +43,9 @@ export function check(iosDir) {
   const pub = path.join(app, 'public'), mf = path.join(ROOT, 'dist/BUILD-MANIFEST.json'), pmf = path.join(pub, 'BUILD-MANIFEST.json');
   ok('bundled web app exists (run native:prepare then cap sync ios)', fs.existsSync(pmf), pmf);
   if (fs.existsSync(pmf) && fs.existsSync(mf)) ok('bundled web app is the current dist/ build', fs.readFileSync(pmf, 'utf8') === fs.readFileSync(mf, 'utf8'));
+  // Start-up: every file the page, its redirect, styles and modules need is present under Capacitor's no-extension rule (see bundle-check.mjs).
+  if (fs.existsSync(pmf)) { const bad = checkBundle(pub).filter(x => !x.pass); ok('start-up files in public/: entry redirect, imports, exports, syntax and content all check out', bad.length === 0, bad.slice(0, 3).map(x => x.name).join('; ')); }
+  ok('web debugging is not switched on for release (ios.webContentsDebuggingEnabled)', !/webContentsDebuggingEnabled"\s*:\s*true/.test(read(path.join(app, 'capacitor.config.json')) ?? '') && cfg.ios?.webContentsDebuggingEnabled !== true);
   ok('the app loads only bundled files (no server.url in the generated config)', !/"url"\s*:\s*"https?:/.test(read(path.join(app, 'capacitor.config.json')) ?? ''));
   return out;
 }

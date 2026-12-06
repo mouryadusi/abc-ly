@@ -2,6 +2,11 @@
 
 Dates are 2026. Version in package.json is 0.3.0; web build id comes from the content hash (see release/RELEASE-MANIFEST.json). Nothing below has been tested on a real device.
 
+## 6 Dec — white screen on iPhone
+- Root cause (strongly supported, reproduced in a Capacitor-rule emulation, not yet proven in WKWebView): the root `index.html` redirected to the extensionless path `web/`, which Capacitor's iOS file handler answers with the root page again, so the app looped and never loaded. The root page now redirects to `web/index.html`. Details: `docs/IOS_WHITE_SCREEN_DIAGNOSIS.md`.
+- Added `web/boot-guard.js` (visible start-up failure report), start-up stage tracking, `scripts/bundle-check.mjs`, `native:prepare` and `ios:check` start-up checks, version/build checks, and `test/capacitor-entry.e2e.cjs` (16 checks) plus bundle-check unit tests.
+- Tests changed: the ios-check test fixture now copies the whole web build into `public/` (as `cap sync` does) because the new check needs the real files; the fake project gained version fields.
+
 ## Unreleased (4–5 Dec) — audit fixes, startup, review and native packages
 ### Fixed (found by an independent AI read-only audit; details in docs/SECURITY_AUDIT_2026-12-04.md)
 - Two tabs overwriting each other's data (revision guard + storage sync); URL-hash route bypass of the time limit; "Forgot PIN" staying armed; grown-ups area never re-locking (now locks when hidden and after 5 minutes idle); revision boxes inflated by repeat taps; educator AI-name check; educator import markup injection and silent draft overwrite; names with invisible/bidi characters; blocked storage freezing the loading screen; stale notice after erase; content-file field validation; microphone left open on recorder failure; release allowed on a dirty tree.

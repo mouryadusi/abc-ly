@@ -71,3 +71,15 @@ Not tested: real devices, Safari, Firefox, screen readers, Android, iOS native b
 | External independent review | none | an AI read-only review (not independent in the professional sense) is in `SECURITY_AUDIT_2026-12-04.md` |
 These sources are reported separately on purpose; there is no single completion percentage.
 Tests changed this round (none deleted or skipped): grade test now advances the day between passes and a new test covers same-day repeats; PIN-recovery test expects an unfinished reset to expire and Back to cancel it; release test sets `ALLOW_DIRTY_RELEASE`; features e2e "PIN stored only as a salted hash" now looks for the bare PIN as a value, because the old substring check could match four digits inside random hex (it failed once in a run). The perf test now measures the first painted screen and real long tasks (the old long-task check could never fail).
+
+
+## Run of 6 Dec 2026 (white-screen fix) — logs in `test-reports/`
+| Source | Command | Result |
+|---|---|---|
+| Automated, Node | `npm test` | 214 of 214 pass |
+| Automated, headless Chromium | `npm run test:e2e` | 668 checks in 15 suites, all pass (new: `capacitor-entry.e2e.cjs`, 16, runs the app behind an emulation of Capacitor's "no extension means root index.html" rule) |
+| Automated, file check | `node scripts/bundle-check.mjs dist` | 718 of 718 |
+| Local PostgreSQL / build reproducibility / strokes | `db:test`, `build:verify`, `strokes:check` | pass |
+| iOS Simulator | not run (no Mac) | – |
+| iPhone / TestFlight | not run | – |
+Tests changed (none deleted or skipped): `offline.e2e.cjs` expected the root to redirect to the folder `/web/` (the buggy behaviour) and now expects `/web/index.html`; the `ios-check` fixture now copies the whole web build into `public/` and has version fields.

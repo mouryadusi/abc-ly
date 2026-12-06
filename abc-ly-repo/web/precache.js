@@ -46,6 +46,7 @@ self.PRECACHE = {
   "assets/icon-512.png",
   "assets/icon-maskable-512.png",
   "assets/logo.svg",
+  "boot-guard.js",
   "css/app.css",
   "css/components.css",
   "css/fonts.css",

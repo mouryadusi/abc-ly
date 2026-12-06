@@ -10,8 +10,8 @@ let srv=await startServer(0,dir);const port=new URL(srv.url).port,base=srv.url;
 const stop=()=>new Promise(r=>{srv.server.closeAllConnections();srv.server.close(r)});
 const b=await chromium.launch(),ctx=await b.newContext({viewport:{width:390,height:844}}),errs=[];
 const open=async()=>{const p=await ctx.newPage();p.on('pageerror',e=>errs.push(e.message));return p};
-let pg=await open();await pg.goto(base+'/');await pg.waitForURL('**/web/');await pg.waitForSelector('#setup');
-ok('the published root leads to the app',new URL(pg.url()).pathname==='/web/',pg.url());
+let pg=await open();await pg.goto(base+'/');await pg.waitForURL('**/web/index.html');await pg.waitForSelector('#setup');
+ok('the published root leads to the app (explicit file, see docs/IOS_WHITE_SCREEN_DIAGNOSIS.md)',new URL(pg.url()).pathname==='/web/index.html',pg.url());  // the root redirects to the explicit file: a folder path has no extension and loops inside Capacitor
 await pg.evaluate(()=>navigator.serviceWorker.ready);await pg.waitForFunction(()=>navigator.serviceWorker.controller);
 const saved=await pg.evaluate(async()=>{const keys=await caches.keys(),c=await caches.open(keys[0]);return{keys,n:(await c.keys()).length}});
 ok('the first visit saves every app file under the release version',saved.keys.length===1&&saved.keys[0]==='abcly-'+first.version&&saved.n===first.files,saved);
