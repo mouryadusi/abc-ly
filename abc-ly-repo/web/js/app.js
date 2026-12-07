@@ -7,7 +7,7 @@ import { validateWords } from '../../src/content/words.js';
 import { isApproved, frameMatches } from '../../src/engine/strokes.js';
 import { addSeconds } from '../../src/progress/activity.js';
 import { timeUp } from '../../src/controls/controls.js';
-import { loadClipIndex } from './audio.js';
+import { loadClipIndex, voicesReady } from './audio.js';
 import * as onboarding from './screens/onboarding.js';
 import * as home from './screens/home.js';
 import * as lesson from './screens/lesson.js';
@@ -75,7 +75,7 @@ async function boot() {
     if (w && validateWords(app.LANGS[c], w).length === 0) app.WORDS[c] = w;
     app.STROKES[c] = new Map((Array.isArray(s?.strokeSets) ? s.strokeSets : []).filter(x => isApproved(x) && frameMatches(x, app.LANGS[c])).map(x => [x.char, x]));
   }));
-  stage('audio-index'); await loadClipIndex(); stage('screen');
+  stage('audio-index'); voicesReady(); await loadClipIndex(); stage('screen');
   if ('speechSynthesis' in window) speechSynthesis.getVoices();
   navigator.storage?.persist?.().then(v => { app.persisted = !!v; }).catch(() => {}); // ask the browser not to clear our data
   route();
@@ -133,7 +133,7 @@ view.addEventListener('change', e => {
 const inputs = merge('inputs');
 view.addEventListener('input', e => inputs[e.target.id]?.(e.target));
 view.addEventListener('submit', e => { e.preventDefault(); submits[e.target.id]?.(e.target); });
-addEventListener('hashchange', () => { cleanup(); if (app.S && Object.keys(app.LANGS).length === CODES.length) route(); });
+addEventListener('hashchange', () => { cleanup(); app.audioStop?.(); if (app.S && Object.keys(app.LANGS).length === CODES.length) route(); });
 window.__t = { state: () => app.S, game: () => app.ui.game };
 function failBoot(e) { note(e, 'boot'); window.__abcly?.fail(e); }
 boot().catch(failBoot);

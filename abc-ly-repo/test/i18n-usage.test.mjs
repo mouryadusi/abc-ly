@@ -14,6 +14,7 @@ const appSrc=()=>walk('../web/js/').map(read).join('\n');
 const NS=new Set(Object.keys(STRINGS.en).filter(k=>k.includes('.')).map(k=>k.split('.')[0]));
 const literals=()=>[...appSrc().matchAll(/'([a-z0-9][\w-]*(?:\.[\w-]*)+)'/gi)].map(m=>m[1]).filter(k=>NS.has(k.split('.')[0]));
 const FAMILIES={
+  'voice.kind.':['name','sound','word'],
   'forms.':['isolated','initial','medial','final'],'stage.':['discover','trace','guided','memory'],'instr.':['1','2','3'],'theme.':['system','light','dark'],'langname.':['en','te','hi','ar'],
   'world.':['en','te','hi','ar'],'home.go.sub.':['review','play','done'],'colour.':['1','2','3','4'],'sticker.':STICKERS.map(x=>x.id),
   'ob.promise.':['private','calm','honest'].flatMap(x=>[x+'.title',x+'.body']),'buddy.':BUDDIES,'age.plan.':AGE_BANDS,

@@ -3,9 +3,10 @@ import { app, view, $, esc, ic, T, page, persist, today, chars, lang, fontOf, la
 import { recordRecognition } from '../../../src/progress/store.js';
 import { logGame } from '../../../src/progress/activity.js';
 import { makePuzzle, makeChoice } from '../../../src/learning/puzzle.js';
+import { makeGap } from '../../../src/learning/wordgap.js';
 import { pairsForAge, buildDeck, createGame, pick, resolveMiss } from '../../../src/learning/memory.js';
 import { makePop, popBubble, makeOrder, placeTile } from '../../../src/learning/games.js';
-import { speak, voiceFor, hasClip } from '../audio.js';
+import { play, voiceFor, hasClip } from '../audio.js';
 import { lipi } from '../art/mascot.js';
 import { sound, celebrate } from '../fx.js';
 
@@ -38,8 +39,17 @@ export function vPlay() {
   const none = title => render(`${head(title)}<p class="notice">${T('play.noGroup')}</p>`);
 
   if (G.g === 'missing') {
-    const q = G.q ??= makePuzzle(groups); if (!q) return none(T('play.missing.title'));
-    return render(`${head(T('play.missing.title'))}<p>${T('play.missing.q')}</p><div class="seq" dir="${l.direction}" lang="${code}" ${font}>${q.run.map((c, k) => (k === q.hole && !q.done ? `<span class="gap" aria-label="${T('a11y.gap')}">?</span>` : `<span>${esc(c)}</span>`)).join('')}</div>${opts(q)}
+    // Level 1: the first letter of a real word from the language's word list (with its picture). Level 2, after five questions:
+    // the missing letter in a run of the alphabet. A language without a usable word list goes straight to level 2.
+    const wordQ = () => { const wf = app.WORDS[code]; return wf ? makeGap(l, wf, { avoid: G.seen ??= [] }) : null; };
+    const q = G.q ??= ((G.n < 5 && wordQ()) || makePuzzle(groups)); if (!q) return none(T('play.missing.title'));
+    if (q.kind === 'word' && !G.seen?.includes(q.word)) (G.seen ??= []).push(q.word);
+    if (q.kind === 'word') {
+      const shown = q.done ? esc(q.ans) : `<span class="gap" aria-label="${T('a11y.gap')}">?</span>`;
+      return render(`${head(T('play.missing.title'))}<p>${T('play.missing.wordq')}</p><div class="gap-word" dir="${l.direction}" lang="${code}" ${font}>${q.pic ? `<span class="word-pic" aria-hidden="true">${esc(q.pic)}</span>` : ''}<span class="gap-text">${shown}<span>${esc(q.after)}</span></span></div>${opts(q)}
+<p class="feedback ${q.done ? 'ok' : ''}" role="status" aria-live="polite">${q.done ? T('play.yes') : q.miss ? T('play.notThat') : ''}</p>${score}<p id="audioFb" class="caption" role="status" aria-live="polite"></p>${q.done ? `<div class="row"><button class="btn btn--quiet" data-act="hearword">${ic('speaker')}${T('word.hear')}</button><button class="btn btn--accent" data-act="again">${T('play.next')}</button></div>` : ''}`);
+    }
+    return render(`${head(T('play.missing.title'))}<p>${T('play.missing.orderq')}</p><div class="seq" dir="${l.direction}" lang="${code}" ${font}>${q.run.map((c, k) => (k === q.hole && !q.done ? `<span class="gap" aria-label="${T('a11y.gap')}">?</span>` : `<span>${esc(c)}</span>`)).join('')}</div>${opts(q)}
 <p class="feedback ${q.done ? 'ok' : ''}" role="status" aria-live="polite">${q.done ? T('play.yes') : q.miss ? T('play.notThat') : ''}</p>${q.done ? `<div class="row"><button class="btn" data-act="again">${T('play.next')}</button></div>` : ''}${score}`);
   }
   if (G.g === 'listen') {
@@ -77,10 +87,11 @@ export const actions = {
   games() { app.ui.game = null; vPlay(); },
   again() { app.ui.game.q = null; app.ui.game.m = null; vPlay(); },
   newdeck() { app.ui.game.m = null; vPlay(); },
-  hear() { const q = app.ui.game.q; speak(q.ans, lang(), t => { const f = $('#audioFb'); if (f) f.textContent = t; }, q.ans); },
+  hear() { const q = app.ui.game.q; play('name', lang(), q.ans, { say: t => { const f = $('#audioFb'); if (f) f.textContent = t; } }); },
+  hearword() { const q = app.ui.game.q; if (q?.word) play('word', lang(), q.ans, { text: q.word, say: t => { const f = $('#audioFb'); if (f) f.textContent = t; } }); },
   opt(b) {
     const G = app.ui.game, q = G.q; if (q.done) return;
-    if (b.dataset.o === q.ans) { q.done = 1; G.n++; if (!q.miss) { G.ok++; recognised(q.ans); } finished(); vPlay(); celebrate(); }
+    if (b.dataset.o === q.ans) { q.done = 1; G.n++; if (!q.miss) { G.ok++; recognised(q.ans); } finished(); vPlay(); celebrate(); if (q.word) actions.hearword(); }
     else { q.miss = 1; sound('gentle'); vPlay(); }
   },
   bubble(b) {

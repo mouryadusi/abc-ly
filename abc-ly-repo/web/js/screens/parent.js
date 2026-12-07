@@ -74,14 +74,15 @@ function controls(cur) {
 }
 function voice() {
   const code = app.ui.vl && app.LANGS[app.ui.vl] ? app.ui.vl : app.ui.pl; app.ui.vl = code;
-  const l = app.LANGS[code], cs = chars(code), sel = cs.includes(app.ui.vc) ? app.ui.vc : null, count = cs.filter(c => hasClip(code, c)).length;
+  const l = app.LANGS[code], cs = chars(code), sel = cs.includes(app.ui.vc) ? app.ui.vc : null, kind = ['name', 'sound', 'word'].includes(app.ui.vk) ? app.ui.vk : 'name', count = cs.filter(c => hasClip(code, c, kind)).length;
   const open = app.ui.voiceOpen;
   return section('voice', 'mic', T('voice.title'), `<p>${T('voice.body')}</p><p class="caption">${T('voice.count', { n: count, total: cs.length, lang: langName(code) })}</p>
 ${!canRecord() ? `<p class="notice">${T('voice.unsupported')}</p>` : !open ? `<div class="row"><button class="btn btn--parent" data-act="voiceopen">${ic('mic')}${T('voice.open')}</button></div>` : `${langChips('vl', code)}
-<div class="voice-grid" dir="${l.direction}">${cs.map(c => `<button class="letter-btn" data-act="vpick" data-c="${esc(c)}" data-has="${hasClip(code, c) ? 1 : 0}" aria-pressed="${c === sel}" lang="${code}" style="font-family:${fontOf(l)}" aria-label="${esc(T(hasClip(code, c) ? 'a11y.recorded' : 'a11y.notRecorded', { c }))}">${esc(c)}</button>`).join('')}</div>
+<fieldset><legend>${T('voice.kind')}</legend><div class="chips">${['name', 'sound', 'word'].map(k => `<label class="chip"><input type="radio" name="vk" value="${k}"${k === kind ? ' checked' : ''}><span>${T('voice.kind.' + k)}</span></label>`).join('')}</div></fieldset>
+<div class="voice-grid" dir="${l.direction}">${cs.map(c => `<button class="letter-btn" data-act="vpick" data-c="${esc(c)}" data-has="${hasClip(code, c, kind) ? 1 : 0}" aria-pressed="${c === sel}" lang="${code}" style="font-family:${fontOf(l)}" aria-label="${esc(T(hasClip(code, c, kind) ? 'a11y.recorded' : 'a11y.notRecorded', { c }))}">${esc(c)}</button>`).join('')}</div>
 ${sel ? `<div class="recorder"><span class="rec-glyph" lang="${code}" dir="${l.direction}" style="font-family:${fontOf(l)}">${esc(sel)}</span><div class="row">
-<button class="btn btn--parent${app.ui.rec ? ' recording' : ' btn--accent'}" data-act="record">${ic('mic')}${T(app.ui.rec ? 'voice.stop' : hasClip(code, sel) ? 'voice.again' : 'voice.record')}</button>
-${hasClip(code, sel) && !app.ui.rec ? `<button class="btn btn--parent btn--quiet" data-act="vplay">${ic('speaker')}${T('voice.play')}</button><button class="btn btn--parent btn--quiet" data-act="vdelete">${ic('trash')}${T('voice.delete')}</button>` : ''}</div></div>` : `<p class="caption">${T('voice.pick')}</p>`}
+<button class="btn btn--parent${app.ui.rec ? ' recording' : ' btn--accent'}" data-act="record">${ic('mic')}${T(app.ui.rec ? 'voice.stop' : hasClip(code, sel, kind) ? 'voice.again' : 'voice.record')}</button>
+${hasClip(code, sel, kind) && !app.ui.rec ? `<button class="btn btn--parent btn--quiet" data-act="vplay">${ic('speaker')}${T('voice.play')}</button><button class="btn btn--parent btn--quiet" data-act="vdelete">${ic('trash')}${T('voice.delete')}</button>` : ''}</div></div>` : `<p class="caption">${T('voice.pick')}</p>`}
 <p id="voiceFb" class="feedback" role="status" aria-live="polite">${app.ui.voiceMsg ? T(app.ui.voiceMsg, { n: MAX_CLIP_MS / 1000 }) : ''}</p>`}`);
 }
 function children(cur) {
@@ -156,21 +157,21 @@ export const actions = {
   async record() {
     if (app.ui.rec) return void app.ui.rec.stop();
     if (app.ui.recStarting) return;
-    const code = app.ui.vl, ch = app.ui.vc;
+    const code = app.ui.vl, ch = app.ui.vc, kind = app.ui.vk ?? 'name';
     let rec;
     app.ui.recStarting = true;
     try { rec = await record(); } catch { app.ui.voiceMsg = 'voice.denied'; return vParent(); } finally { app.ui.recStarting = false; }
     // The prompt can be answered late: only record if the same letter is still on screen.
-    if (!onScreen() || app.ui.vl !== code || app.ui.vc !== ch) return rec.stop();
+    if (!onScreen() || app.ui.vl !== code || app.ui.vc !== ch || (app.ui.vk ?? 'name') !== kind) return rec.stop();
     app.ui.rec = rec; app.ui.voiceMsg = 'voice.listening'; vParent();
     const blob = await rec.done; app.ui.rec = null;
     // A recording is kept only if the grown-up is still on this screen.
     if (!onScreen()) return;
-    try { if (!blob.size) throw new Error('empty'); await saveClip(code, ch, blob); app.ui.voiceMsg = 'voice.saved'; } catch { app.ui.voiceMsg = 'voice.failed'; }
+    try { if (!blob.size) throw new Error('empty'); await saveClip(code, ch, blob, kind); app.ui.voiceMsg = 'voice.saved'; } catch { app.ui.voiceMsg = 'voice.failed'; }
     vParent();
   },
-  vplay: () => playClip(app.ui.vl, app.ui.vc).catch(() => { $('#voiceFb').textContent = T('audio.clipFailed'); }),
-  async vdelete() { await deleteClip(app.ui.vl, app.ui.vc); app.ui.voiceMsg = 'voice.deleted'; vParent(); },
+  vplay: () => playClip(app.ui.vl, app.ui.vc, app.ui.vk ?? 'name').catch(() => { $('#voiceFb').textContent = T('audio.clipFailed'); }),
+  async vdelete() { await deleteClip(app.ui.vl, app.ui.vc, app.ui.vk ?? 'name'); app.ui.voiceMsg = 'voice.deleted'; vParent(); },
 };
 export const inputs = {
   // Filtering only hides rows, so typing never re-renders the page or loses the keyboard.
@@ -183,6 +184,7 @@ export const inputs = {
 export const changes = {
   pc(t) { app.ui.pc = t.value; app.ui.pl = null; app.ui.confirm = ''; app.ui.importMsg = null; vParent(); },
   pl(t) { app.ui.pl = t.value; vParent(); },
+  async vk(t) { await stopRecording(); app.ui.vk = t.value; app.ui.voiceMsg = ''; vParent(); },
   async vl(t) { await stopRecording(); app.ui.vl = t.value; app.ui.vc = null; app.ui.voiceMsg = ''; vParent(); },
   ui(t) { if (!UI_LANGS.includes(t.value)) return; app.S.prefs.ui = t.value; noteRecent(app.S.prefs, t.value); applyUi(); persist(); app.route(); },
   theme(t) { app.S.prefs.theme = t.value; applyTheme(); persist(); },

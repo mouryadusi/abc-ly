@@ -7,7 +7,7 @@ import { totalStars, unlocked } from '../../../src/learning/rewards.js';
 import { passes } from '../../../src/engine/coverage.js';
 import { evaluate } from '../../../src/engine/strokes.js';
 import { createWriter } from '../writing.js';
-import { speak, hasClip } from '../audio.js';
+import { play, hasClip } from '../audio.js';
 import { lipi } from '../art/mascot.js';
 import { sticker } from '../art/stickers.js';
 import { sound, celebrate, calm } from '../fx.js';
@@ -61,7 +61,7 @@ export function vLetter() {
 <section class="glyph-card" aria-label="${T('discover.label')}">
 <button class="glyph-btn" data-act="speak" aria-label="${esc(T('a11y.hearLetter', { c: app.ui.ch }))}"><span class="glyph" lang="${code}" dir="${l.direction}" style="font-family:${fontOf(l)}">${esc(app.ui.ch)}</span></button>
 ${set ? `<div class="demo-box writing" id="box"><canvas id="guide" class="guide" aria-hidden="true"></canvas><canvas id="ink" class="ink" role="img" aria-label="${esc(T('a11y.demoArea', { c: app.ui.ch }))}"></canvas></div>` : ''}
-<div class="row"><button class="btn" data-act="speak">${ic('speaker')}${T('tool.listen')}</button><button class="btn btn--quiet" data-act="slow" aria-pressed="${S.prefs.slow}">${ic('turtle')}${T('discover.slow')}</button>${set ? `<button class="btn btn--quiet" data-act="demo">${ic('eye')}${T('discover.watch')}</button>` : ''}</div>
+<div class="row"><button class="btn" data-act="speak">${ic('speaker')}${T('tool.listen')}</button><button class="btn${hasClip(code, app.ui.ch, 'sound') ? '' : ' btn--quiet is-unavailable'}" data-act="speaksound"${hasClip(code, app.ui.ch, 'sound') ? '' : ' aria-disabled="true"'}>${ic('speaker')}${T('tool.sound')}</button><button class="btn btn--quiet" data-act="slow" aria-pressed="${S.prefs.slow}">${ic('turtle')}${T('discover.slow')}</button>${set ? `<button class="btn btn--quiet" data-act="demo">${ic('eye')}${T('discover.watch')}</button>` : ''}</div>
 <p id="audioFb" class="caption" role="status" aria-live="polite">${hasClip(code, app.ui.ch) ? T('audio.hasRecording') : ''}</p></section>
 ${formsCard(code, l)}
 ${w ? `<section class="word-card" aria-label="${T('word.label')}">${w.pic ? `<span class="word-pic" aria-hidden="true">${esc(w.pic)}</span>` : ''}<p class="word" lang="${code}" dir="${l.direction}" style="font-family:${fontOf(l)}">${esc(w.word)}</p><button class="btn btn--quiet" data-act="speakword">${ic('speaker')}${T('word.hear')}</button></section>` : `<div class="word-card word-card--buddy">${lipi('wave', { colour: p.buddy })}</div>`}
@@ -117,12 +117,14 @@ function strokeAdvice(r) {
   return T('stroke.path');
 }
 
+const audioSay = t => { const f = $('#audioFb'); if (f) f.textContent = t; };
 export const actions = {
   stage(b) { app.ui.stage = +b.dataset.s; sound('tap'); vLetter(); },
   prev: () => step(-1),
   next: () => step(1),
-  speak: () => speak(app.ui.ch, lang(), t => { const f = $('#audioFb'); if (f) f.textContent = t; }, app.ui.ch),
-  speakword: () => { const w = wordFor(lang(), app.ui.ch); if (w) speak(w.word, lang(), t => { const f = $('#audioFb'); if (f) f.textContent = t; }); },
+  speak: () => play('name', lang(), app.ui.ch, { say: audioSay }),
+  speaksound: () => play('sound', lang(), app.ui.ch, { say: audioSay }),
+  speakword: () => { const w = wordFor(lang(), app.ui.ch); if (w) play('word', lang(), app.ui.ch, { text: w.word, say: audioSay }); },
   slow(b) { app.S.prefs.slow = !app.S.prefs.slow; persist(); b.setAttribute('aria-pressed', app.S.prefs.slow); },
   demo: () => app.ui.writer?.demo(calm()),
   colour(b) {

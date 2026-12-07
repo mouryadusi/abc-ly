@@ -18,3 +18,10 @@
 - The PIN verifier is not in the iOS Keychain / Android Keystore.
 - First-visit download is about 914 KB uncompressed (about 680 KB if the host compresses), of which about 480 KB are Telugu, Hindi and Arabic fonts fetched as soon as their text appears. In the native app these files are local.
 - No Android or iOS project exists; the Mac and Android scripts have never run.
+
+## Added 7 Dec (learning rebuild)
+- No native-speaker audio exists. Device voices are unverified and a letter's sound is silent until a grown-up records it.
+- Word lists are unreviewed drafts. Missing letter uses 25 / 28 / 21 / 27 words (en / hi / te / ar); only the first letter of a word is hidden.
+- 103 of 107 languages are planned; nothing is translated or learnable for them. No language is above content-drafted.
+- Not verified on WKWebView, iPhone or iPad: audio, voices, Arabic shaping, touch and scrolling. Browser tests use Chromium.
+- Not done this round: a full redesign of every screen, keyboard path for writing stages, screen-reader announcements in games, tracing feedback changes, dynamic language-module loading for languages beyond the four.

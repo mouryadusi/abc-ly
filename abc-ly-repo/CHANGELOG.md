@@ -47,3 +47,11 @@ Native iOS/Android projects, real-device testing, accounts/backend, native-speak
 - Long press no longer selects text, shows the copy callout or drags the logo in child screens. Fields, selects, the grown-ups panels and the parent area stay selectable. VoiceOver is unaffected.
 - The logo is a button to the learning home once a child exists (not during first-run or inside a lesson); `touch-action: manipulation` on controls.
 - New `test/touch.e2e.cjs` (30 checks; fails 12+ of them without the fix). No test deleted or changed. Chromium touch emulation only, not WKWebView.
+
+## 7 Dec (2) — Missing letter, pronunciation service, language ladder (branch dev-learning-rebuild)
+- **Missing letter rebuilt.** Level 1 is the first letter of a real word from the language's own word list, with its picture; the question is re-checked by an independent `verifyGap`. Level 2 (after five questions) is the old alphabet-order gap, now with a clear question. Letters are cut by grapheme (`src/text/graphemes.js`), Arabic words keep their joined shapes, and words whose first visible unit is a letter plus a vowel sign are not used (listed in docs/MISSING_LETTER_VALIDATION.md).
+- **One audio service** with three kinds (name, sound, word), no wrong-language voice, honest "not available" messages, cancellation on repeat taps and navigation, late-loading voices. Parent area can record each kind.
+- **Interactive letter:** Listen (name), Sound (needs a recording; says so otherwise), word, slow, watch.
+- **Support ladder** (`src/i18n/support.js`): planned, infrastructure, content-drafted, native-reviewed, educator-approved, fully-supported. Derived from records with named reviewers and dates. Today 4 languages are content-drafted and 103 planned.
+- Reports: docs/LANGUAGE_COVERAGE_AND_AUDIO.md, docs/MISSING_LETTER_VALIDATION.md (`npm run learning:report`).
+- **Tests changed (none deleted or skipped):** `app.e2e.cjs` waits for `.gap-word, .seq` (the game now has two question shapes) and waits for the audio message, which is now asynchronous; `i18n-usage.test.mjs` declares the new `voice.kind.` key family. New: `wordgap.test.mjs` (22 with audio-plan), `audio-plan.test.mjs`, `support-level.test.mjs`, `audio.e2e.cjs` (22).

@@ -44,7 +44,7 @@ await pg.reload();await pg.waitForSelector('.tile');ok('reload keeps the profile
 // ---- discover and audio honesty ----
 await pg.locator('.tile').first().click();await pg.waitForSelector('.glyph');
 ok('opening a letter shows it large with its language tag',(await pg.textContent('.glyph'))==='అ'&&await pg.locator('.glyph').getAttribute('lang')==='te');
-await pg.click('[data-act=speak]');ok('Listen always gives an honest audio message',(await pg.textContent('#audioFb')).length>10);
+await pg.click('[data-act=speak]');await pg.waitForFunction(()=>(document.querySelector('#audioFb')?.textContent||'').length>10,null,{timeout:5000}).catch(()=>{});ok('Listen always gives an honest audio message',(await pg.textContent('#audioFb')).length>10);
 await audit(pg,'discover');
 
 // ---- trace: empty check, failed attempt schedules revision ----
@@ -89,11 +89,11 @@ ok('Hindi shows 46 letters',await pg.locator('.tile').count()===46);
 // ---- games ----
 await pg.click('.tab[data-go=play]');await pg.waitForSelector('.games');
 await pg.locator('.chip',{hasText:'తెలుగు'}).click();await pg.waitForSelector('.games');
-await pg.click('[data-act=game][data-g=missing]');await pg.waitForSelector('.seq');
+await pg.click('[data-act=game][data-g=missing]');await pg.waitForSelector('.gap-word, .seq');
 const ans=await pg.evaluate(()=>window.__t.game().q.ans),wrong=await pg.evaluate(()=>window.__t.game().q.opts.find(o=>o!==window.__t.game().q.ans));
 await pg.locator(`.opt[data-o="${wrong}"]`).click();ok('wrong answer gets a gentle hint, no penalty',(await pg.textContent('.feedback')).includes('Not that one'));
 await pg.locator(`.opt[data-o="${ans}"]`).click();ok('correct answer is celebrated and the gap is filled',(await pg.textContent('.feedback')).includes('Yes')&&await pg.locator('.gap').count()===0);
-await pg.click('[data-act=again]');await pg.waitForSelector('.seq');
+await pg.click('[data-act=again]');await pg.waitForSelector('.gap-word, .seq');
 const ans2=await pg.evaluate(()=>window.__t.game().q.ans);await pg.locator(`.opt[data-o="${ans2}"]`).click();
 ok('first-try correct answers score',(await pg.textContent('.caption')).includes('1 of 2'));
 const s3=await st(pg);const recs=Object.values(s3.progress[s3.active].te);ok('only the first-try answer counts as recognised, and games never trace, guide or master a letter',recs.reduce((n,r)=>n+(r.rg||0),0)===1&&recs.every(r=>!r.tp&&!r.gp&&!r.i));

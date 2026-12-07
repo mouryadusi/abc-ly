@@ -33,3 +33,7 @@ button.brand{font:inherit;color:inherit;background:none;border:0;padding:0;curso
 @media (max-height:700px){.onboard .lipi.ob-small{display:none}}
 #view[data-kind~="parent"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #view[data-kind~="parent"] button,#view[data-kind~="parent"] .tab{-webkit-user-select:none;user-select:none}
+.gap-word{display:flex;align-items:center;justify-content:center;gap:var(--s4);padding:var(--s4);margin:var(--s3) 0;background:var(--surface);border:2px solid var(--line);border-radius:var(--r-l);font-size:clamp(2.5rem,12vw,4rem);line-height:1.3}
+.gap-word .word-pic{font-size:1.1em}.gap-text{unicode-bidi:isolate}
+.gap-word .gap{display:inline-block;min-width:1.2em;text-align:center;border-bottom:.08em dashed var(--primary);color:var(--primary)}
+.btn.is-unavailable{opacity:.7}
