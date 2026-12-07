@@ -41,3 +41,9 @@ Dates are 2026. Version in package.json is 0.3.0; web build id comes from the co
 - i18n-usage test gained the `forms.` family.
 ### Not done
 Native iOS/Android projects, real-device testing, accounts/backend, native-speaker translation review, educator approval of any content, fonts for scripts beyond the four preview languages. See `RELEASE_READINESS.md`.
+
+## 7 Dec — stuck "Our promise to grown-ups", long press, logo
+- The main button of every first-run step is now pinned to the bottom of the screen; on the promise step it had been partly below the fold (y 813 of 844) and the mascot is hidden on short screens.
+- Long press no longer selects text, shows the copy callout or drags the logo in child screens. Fields, selects, the grown-ups panels and the parent area stay selectable. VoiceOver is unaffected.
+- The logo is a button to the learning home once a child exists (not during first-run or inside a lesson); `touch-action: manipulation` on controls.
+- New `test/touch.e2e.cjs` (30 checks; fails 12+ of them without the fix). No test deleted or changed. Chromium touch emulation only, not WKWebView.

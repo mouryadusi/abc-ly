@@ -59,7 +59,7 @@ export function page(inner, { tab = '', nav = true, kind = '', top = true } = {}
   const S = app.S, p = S && activeProfile(S), total = p ? totalStars(S.progress[p.id]) : 0;
   const tb = (r, i, t) => `<button class="tab" data-go="${r}"${tab === r ? ' aria-current="page"' : ''}>${ic(i)}<span>${t}</span></button>`;
   view.dataset.kind = kind;
-  view.innerHTML = `<header class="topbar"${top ? '' : ' data-minimal'}><div class="brand"><img src="assets/logo.svg" alt=""><span dir="ltr">ABC LY</span></div>${p ? `<div class="who-wrap">
+  view.innerHTML = `<header class="topbar"${top ? '' : ' data-minimal'}>${p && nav ? `<button class="brand" type="button" data-go="home" aria-label="${esc(T('nav.learn'))}"><img src="assets/logo.svg" alt="" draggable="false"><span dir="ltr">ABC LY</span></button>` : '<div class="brand"><img src="assets/logo.svg" alt="" draggable="false"><span dir="ltr">ABC LY</span></div>'}${p ? `<div class="who-wrap">
 <button class="starpill" data-go="rewards" aria-label="${esc(T('a11y.stars', { n: total }))}">${ic('star')}<b aria-hidden="true">${total}</b></button>
 <div class="who">${avatar(p)}<span class="who-name">${esc(p.name)}</span></div></div>` : ''}</header>
 <main class="content">${S && app.ui.saveFail ? `<p class="notice" role="status">${T('notice.saveFail')}</p>` : ''}${inner}</main>

@@ -19,3 +19,17 @@ h1,h2,h3{font-family:var(--font-display);line-height:var(--lh-tight);margin:0 0 
 .notice::before{content:"↻ "} .done{color:var(--success)} .done::before{content:"✓ "}
 .stack{display:grid;gap:var(--s4)} .row{display:flex;flex-wrap:wrap;gap:var(--s3)}
 .page{max-width:60rem;margin:0 auto;padding:var(--s5)}
+
+/* ---------- touch behaviour inside the installed app ----------
+   A child's long press on a picture, a button or a heading must not select text, show the copy callout or drag the logo.
+   Fields, selects and the grown-ups panels stay selectable so typing, paste and VoiceOver are untouched. */
+#view,.topbar,.tabs{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#view input,#view textarea,#view select,#view .panel,#view [data-selectable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+#view img,#view svg{-webkit-user-drag:none;-webkit-touch-callout:none}
+button,a,label,select,summary,[data-go],[data-act]{touch-action:manipulation}
+button.brand{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;min-height:var(--target-parent)}
+/* The main action of a step stays on screen: a tall screen (three promises, a long list) must never push it under the fold. */
+.ob-actions{position:sticky;bottom:0;z-index:4;padding:var(--s3) 0 var(--s2);background:linear-gradient(to bottom,transparent,var(--paper) .75rem)}
+@media (max-height:700px){.onboard .lipi.ob-small{display:none}}
+#view[data-kind~="parent"]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+#view[data-kind~="parent"] button,#view[data-kind~="parent"] .tab{-webkit-user-select:none;user-select:none}
