@@ -2,9 +2,16 @@
 
 Dates are 2026. Version in package.json is 0.3.0; web build id comes from the content hash (see release/RELEASE-MANIFEST.json). Nothing below has been tested on a real device.
 
+## 6 Dec — white screen on iPhone
+- Root cause (strongly supported, reproduced in a Capacitor-rule emulation, not yet proven in WKWebView): the root `index.html` redirected to the extensionless path `web/`, which Capacitor's iOS file handler answers with the root page again, so the app looped and never loaded. The root page now redirects to `web/index.html`. Details: `docs/IOS_WHITE_SCREEN_DIAGNOSIS.md`.
+- Added `web/boot-guard.js` (visible start-up failure report), start-up stage tracking, `scripts/bundle-check.mjs`, `native:prepare` and `ios:check` start-up checks, version/build checks, and `test/capacitor-entry.e2e.cjs` (16 checks) plus bundle-check unit tests.
+- Tests changed: the ios-check test fixture now copies the whole web build into `public/` (as `cap sync` does) because the new check needs the real files; the fake project gained version fields.
+
 ## Unreleased (4–5 Dec) — audit fixes, startup, review and native packages
 ### Fixed (found by an independent AI read-only audit; details in docs/SECURITY_AUDIT_2026-12-04.md)
 - Two tabs overwriting each other's data (revision guard + storage sync); URL-hash route bypass of the time limit; "Forgot PIN" staying armed; grown-ups area never re-locking (now locks when hidden and after 5 minutes idle); revision boxes inflated by repeat taps; educator AI-name check; educator import markup injection and silent draft overwrite; names with invisible/bidi characters; blocked storage freezing the loading screen; stale notice after erase; content-file field validation; microphone left open on recorder failure; release allowed on a dirty tree.
+### Also fixed on 5 Dec
+- Memory game freezing after leaving on a mismatch; PIN pause now escalates (30 s doubling, cap 1 hour).
 ### Performance
 - Static first-paint shell (first contentful paint 2.5 s → 0.96 s in the throttled lab), content files fetched in one parallel wave and preloaded; first painted screen 3.4 s → 2.9 s. The perf harness was corrected: the earlier one stopped timing before the large script fonts downloaded (its 430 KB figure was incomplete; the real first-visit download is 914 KB) and its long-task check could never fail.
 ### Added
@@ -34,3 +41,9 @@ Dates are 2026. Version in package.json is 0.3.0; web build id comes from the co
 - i18n-usage test gained the `forms.` family.
 ### Not done
 Native iOS/Android projects, real-device testing, accounts/backend, native-speaker translation review, educator approval of any content, fonts for scripts beyond the four preview languages. See `RELEASE_READINESS.md`.
+
+## 7 Dec — stuck "Our promise to grown-ups", long press, logo
+- The main button of every first-run step is now pinned to the bottom of the screen; on the promise step it had been partly below the fold (y 813 of 844) and the mascot is hidden on short screens.
+- Long press no longer selects text, shows the copy callout or drags the logo in child screens. Fields, selects, the grown-ups panels and the parent area stay selectable. VoiceOver is unaffected.
+- The logo is a button to the learning home once a child exists (not during first-run or inside a lesson); `touch-action: manipulation` on controls.
+- New `test/touch.e2e.cjs` (30 checks; fails 12+ of them without the fix). No test deleted or changed. Chromium touch emulation only, not WKWebView.

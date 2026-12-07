@@ -20,7 +20,7 @@ export function moduleGraph(root, entry) {
   const seen = new Set(), walkMods = f => {
     if (seen.has(f) || !fs.existsSync(path.join(root, f))) return; seen.add(f);
     const src = fs.readFileSync(path.join(root, f), 'utf8');
-    for (const m of src.matchAll(/(?:^|\n)\s*(?:import|export)\b[^'"\n;]*?(?:from\s*)?['"](\.{1,2}\/[^'"]+\.js)['"]/g)) walkMods(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])));
+    for (const m of src.matchAll(/(?:^|\n)\s*(?:import|export)\b[^'";]*?(?:from\s*)?['"](\.{1,2}\/[^'"]+\.js)['"]/g)) walkMods(path.posix.normalize(path.posix.join(path.posix.dirname(f), m[1])));
   };
   walkMods(entry); return [...seen];
 }
@@ -43,7 +43,7 @@ export function build(out = path.join(ROOT, 'dist')) {
   copy('web/sw.js');
   for (const f of fs.readdirSync(path.join(ROOT, 'web/fonts/licenses'))) copy(`web/fonts/licenses/${f}`);
   fs.writeFileSync(path.join(out, 'web/precache.js'), render(v, files));
-  fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=web/"><title>ABC LY</title></head><body><a href="web/">Open ABC LY</a></body></html>\n');
+  fs.writeFileSync(path.join(out, 'index.html'), '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=web/index.html"><title>ABC LY</title></head><body><a href="web/index.html">Open ABC LY</a></body></html>\n');
   fs.writeFileSync(path.join(out, '.nojekyll'), '');
   // Start-up speed: the app is plain ES modules, which a browser discovers one level at a time (each file's imports only
   // after the file arrives). Listing the whole import graph up front lets it fetch them all in parallel.

@@ -5,7 +5,7 @@ import fs from 'node:fs'; import path from 'node:path'; import crypto from 'node
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Folders served to the app. Educator and developer pages are not part of it.
 const APP = [
-  ['web', /^(index\.html|manifest\.webmanifest|css\/(?!author)[^/]+\.css|fonts\/[^/]+\.woff2|assets\/[^/]+\.(svg|png)|js\/(?!tools\/).+\.js)$/],
+  ['web', /^(index\.html|boot-guard\.js|manifest\.webmanifest|css\/(?!author)[^/]+\.css|fonts\/[^/]+\.woff2|assets\/[^/]+\.(svg|png)|js\/(?!tools\/).+\.js)$/],
   ['src', /\.js$/],
   ['content', /^(strokes\/|words\/)?(en|te|hi|ar)\.json$/],
 ];
