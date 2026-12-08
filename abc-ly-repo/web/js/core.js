@@ -54,8 +54,8 @@ export const avatar = p => `<span class="avatar">${lipi('happy', { colour: p.bud
 export function cleanup() {
   app.ui.timers.splice(0).forEach(clearTimeout); app.ui.writer?.destroy(); app.ui.writer = null;
 }
-export function page(inner, { tab = '', nav = true, kind = '', top = true } = {}) {
-  cleanup();
+export function page(inner, { tab = '', nav = true, kind = '', top = true, stay = false } = {}) {
+  const y = scrollY; cleanup();
   const S = app.S, p = S && activeProfile(S), total = p ? totalStars(S.progress[p.id]) : 0;
   const tb = (r, i, t) => `<button class="tab" data-go="${r}"${tab === r ? ' aria-current="page"' : ''}>${ic(i)}<span>${t}</span></button>`;
   view.dataset.kind = kind;
@@ -64,5 +64,13 @@ export function page(inner, { tab = '', nav = true, kind = '', top = true } = {}
 <div class="who">${avatar(p)}<span class="who-name">${esc(p.name)}</span></div></div>` : ''}</header>
 <main class="content">${S && app.ui.saveFail ? `<p class="notice" role="status">${T('notice.saveFail')}</p>` : ''}${inner}</main>
 ${nav ? `<nav class="tabs" aria-label="${T('a11y.main')}">${tb('home', 'learn', T('nav.learn'))}${tb('play', 'play', T('nav.play'))}${tb('parent', 'lock', T('nav.parent'))}</nav>` : ''}`;
+  // A new screen starts at the top with focus on its heading. An update inside the same screen (a game answer) keeps the scroll
+  // position and moves focus to the result line, so a screen reader reads it and a keyboard user keeps their place.
+  if (stay) {
+    scrollTo(0, y);
+    const r = [...view.querySelectorAll('.feedback')].find(x => x.textContent.trim());
+    const t = r ?? view.querySelector('h1'); if (t) { t.tabIndex = -1; t.focus({ preventScroll: true }); }
+    return;
+  }
   const h = view.querySelector('h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } scrollTo(0, 0);
 }

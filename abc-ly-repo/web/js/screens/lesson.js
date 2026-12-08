@@ -74,7 +74,7 @@ ${w ? `<section class="word-card" aria-label="${T('word.label')}">${w.pic ? `<sp
     return;
   }
   const noStrokes = st < 3 && !set;
-  page(`${head}<div class="lesson writing-on world-${code}"><div class="paper-wrap"><div class="writing" id="box"><canvas id="guide" class="guide" aria-hidden="true"></canvas><canvas id="ink" class="ink" role="img" aria-label="${esc(T('a11y.writeArea', { c: app.ui.ch }))}"></canvas></div>
+  page(`${head}<div class="lesson writing-on world-${code}"><div class="paper-wrap"><div class="writing" id="box"><canvas id="guide" class="guide" aria-hidden="true"></canvas><canvas id="ink" class="ink" tabindex="0" role="application" aria-roledescription="${esc(T('a11y.padName'))}" aria-label="${esc(T('a11y.writeArea', { c: app.ui.ch }))}" aria-describedby="penHelp"></canvas></div><p id="penHelp" class="caption pen-help">${T('a11y.penHelp')}</p><p id="penLive" class="visually-hidden" role="status" aria-live="assertive"></p>
 ${st < 3 ? `<div class="paint" role="progressbar" aria-label="${T('a11y.paint')}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>` : ''}</div>
 <div class="stack side">
 <div class="coach">${lipi(st === 3 ? 'think' : 'happy', { colour: p.buddy })}<p>${T('instr.' + st)}</p></div>
@@ -89,7 +89,7 @@ ${noStrokes ? `<p class="caption fine">${T('letter.noStrokes')}</p>` : ''}${nav}
 }
 // Creates the canvas controller for the screen just rendered; resolves once the model font has loaded.
 function startWriter(l, set) {
-  app.ui.writer = createWriter({ guide: $('#guide'), ink: $('#ink'), box: $('#box'), onChange: paintMeter });
+  app.ui.writer = createWriter({ guide: $('#guide'), ink: $('#ink'), box: $('#box'), onChange: paintMeter, announce: t => { const e = $('#penLive'); if (e) e.textContent = t; }, words: { down: T('a11y.penDown'), up: T('a11y.penUp') } });
   return app.ui.writer.configure(app.ui.ch, fontOf(l), set);
 }
 function paintMeter(s) {

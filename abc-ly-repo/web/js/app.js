@@ -135,6 +135,7 @@ const inputs = merge('inputs');
 view.addEventListener('input', e => inputs[e.target.id]?.(e.target));
 view.addEventListener('submit', e => { e.preventDefault(); submits[e.target.id]?.(e.target); });
 addEventListener('hashchange', () => { cleanup(); app.audioStop?.(); if (app.S && Object.keys(app.LANGS).length === CODES.length) route(); });
-window.__t = { state: () => app.S, game: () => app.ui.game };
+// Test hook: only on a developer's own machine in a browser. Never in the installed app or on a hosted site (it would expose saved data and the PIN hash).
+if (!app.native && ['localhost', '127.0.0.1'].includes(location.hostname)) window.__t = { state: () => app.S, game: () => app.ui.game };
 function failBoot(e) { note(e, 'boot'); window.__abcly?.fail(e); }
 boot().catch(failBoot);

@@ -14,8 +14,8 @@ Scope: web/hybrid app source at the commit after d7160b5. Method: an independent
 | 7 | Imported educator files could inject markup via status/version | Low (CSP blocks script) | **Fixed** (escaped and validated) |
 | 8 | Service worker updates could lag | Medium | **Partly fixed** (`updateViaCache: 'none'`). There is still no "update available" prompt; a new release waits until the app is closed. Not tested in a browser |
 | 9 | Blocked storage left the app on the loading skeleton | Medium | **Fixed** (runs from memory, progress is not kept; browser test). No notice is shown to the user yet |
-| 10 | Writing stages need a pointer; keyboard/switch users cannot proceed | Medium (accessibility) | **Not fixed.** Needs a design decision (an assisted "grown-up marks done" path) |
-| 11 | Game answers are not announced to screen readers; focus jumps | Medium (accessibility) | **Not fixed.** Needs in-place updates of the game screens and VoiceOver testing |
+| 10 | Writing stages need a pointer; keyboard/switch users cannot proceed | Medium (accessibility) | **Partly fixed (8 Dec).** The writing pad is now a keyboard pen (arrow keys, Space lowers/lifts, Escape lifts) with announcements and 14 browser checks. **Not verified** with VoiceOver, TalkBack or Switch Control; those need a device. Strokes drawn this way go through the same coverage and stroke-template checks, so they can pass or fail like any other. |
+| 11 | Game answers are not announced to screen readers; focus jumps | Medium (accessibility) | **Partly fixed (8 Dec).** After an answer the page keeps its scroll position and focus moves to the result line, which is a live status region (tested in Chromium). **Not verified** with a screen reader on a device. |
 | 12 | Educator import silently replaced the saved draft | Low | **Fixed** (asks first; browser test) |
 | 13 | Stale storage notice after "Erase everything" | Low | **Fixed** |
 | 14 | Names could contain invisible or direction-changing characters, and look-alike names | Low | **Fixed** (refused; NFC comparison). Unit tests incl. Telugu, Hindi, Arabic names |
@@ -23,7 +23,7 @@ Scope: web/hybrid app source at the commit after d7160b5. Method: an independent
 | 16 | Content files were not strictly validated (`code`, `font`, `speechLang` end up in HTML attributes) | Low (shipped content only) | **Fixed** (format checks) |
 | 17 | Memory game can stick after Back/Forward within 900 ms | Low | **Fixed** (5 Dec). Browser test fails without the fix |
 | 18 | Release script allowed a dirty tree | Low | **Fixed** (refuses unless `ALLOW_DIRTY_RELEASE=1`) |
-| 19 | PIN throttle is 5 tries per 30 s with no escalation; `window.__t.state()` exposes state (incl. the PIN hash) to any script on the page | Low-Medium | **Partly fixed** (5 Dec): each round of five wrong tries now doubles the pause up to 1 hour (unit test). **Not fixed:** the state hook remains (tests use it). The hash can be brute-forced offline by anyone who can read device storage (4-6 digits). A native build should keep the PIN verifier in the iOS Keychain/Android Keystore (not done) |
+| 19 | PIN throttle is 5 tries per 30 s with no escalation; `window.__t.state()` exposes state (incl. the PIN hash) to any script on the page | Low-Medium | **Partly fixed** (5 Dec): each round of five wrong tries now doubles the pause up to 1 hour (unit test). **Fixed (8 Dec):** `window.__t` now exists only in a browser on localhost / 127.0.0.1, never in the installed app (tested). PBKDF2 cost raised from 120,000 to 600,000 iterations; older PINs are upgraded in place after the next correct entry (unit test). The hash can be brute-forced offline by anyone who can read device storage (4-6 digits). A native build should keep the PIN verifier in the iOS Keychain/Android Keystore (not done) |
 | 20 | Microphone stream could stay open if the recorder failed to start | Low | **Fixed** |
 
 ## Residual risks (not fixed, must be disclosed)

@@ -12,6 +12,7 @@ for(const [w,h,label] of [[375,667,'small iPhone'],[390,844,'iPhone'],[820,1180,
   const ctx=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:w<700,deviceScaleFactor:2});
   await ctx.addInitScript(()=>{window.Capacitor={isNativePlatform:()=>true,getPlatform:()=>'ios'}});
   const pg=await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));await pg.goto(url);await pg.waitForSelector('#setup');
+  ok(label+': the test hook that exposes saved data (window.__t) does not exist inside the installed app',await pg.evaluate(()=>typeof window.__t==='undefined'));
   const inView=()=>pg.evaluate(()=>{const r=document.querySelector('#setup button[type=submit]').getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight+1});
   const step=()=>pg.evaluate(()=>document.querySelector('.onboard')?.dataset.step);
   const logo=await pg.evaluate(()=>{const e=document.querySelector('.brand');return {tag:e.tagName,sel:getComputedStyle(e).userSelect||getComputedStyle(e).webkitUserSelect,callout:getComputedStyle(e).webkitTouchCallout}});

@@ -27,7 +27,9 @@ const recognised = ch => { const p = activeProfile(app.S); recordRecognition(app
 
 export function vPlay() {
   const p = activeProfile(app.S), code = lang(), l = app.LANGS[code], G = app.ui.game, age = rng(p.age.replace('-', '–'));
-  const render = inner => page(inner, { tab: 'play', kind: 'child' });
+  // Answering inside a game re-draws the same screen: keep the scroll position and put focus on the result.
+  const here = G ? 'play:' + G.g : 'play', stay = G && app.ui.shown === here; app.ui.shown = here;
+  const render = inner => page(inner, { tab: 'play', kind: 'child', stay });
   if (!G) {
     const body = { missing: T('play.missing.body'), pairs: T('play.pairs.body', { pairs: pairsForAge(p.age), age }), listen: T('play.listen.body', { lang: langName(code) }), pop: T('play.pop.body'), order: T('play.order.body') };
     return render(`<h1>${T('play.h1')}</h1>${langChips('gl', code)}<div class="games section">${GAMES.map(g => `<section class="card game game-${g}" aria-labelledby="gm-${g}"><div class="game-art"><svg viewBox="0 0 90 74" aria-hidden="true">${ART[g]}</svg></div><h2 id="gm-${g}">${T('play.' + g + '.title')}</h2><p>${esc(body[g])}</p><button class="btn" data-act="game" data-g="${g}">${ic('play')}${T('act.play')}</button></section>`).join('')}</div>`);

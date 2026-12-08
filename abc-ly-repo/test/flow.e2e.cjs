@@ -35,7 +35,17 @@ await pg.evaluate(()=>{location.hash='#play'});await pg.waitForSelector('.games'
 const starsBefore=await pg.textContent('.starpill b');
 await pg.tap('[data-act=game][data-g=missing]');await pg.waitForSelector('.opts');
 const ans=await pg.evaluate(()=>window.__t?.game?.().q.ans);
-if(ans){await pg.locator(`.opt[data-o="${ans}"]`).tap();await pg.waitForSelector('.feedback.ok');
+if(ans){
+ const wrong=await pg.evaluate(()=>window.__t.game().q.opts.find(o=>o!==window.__t.game().q.ans));
+ await pg.evaluate(()=>scrollTo(0,document.scrollingElement.scrollHeight));const sy=await pg.evaluate(()=>scrollY);
+ await pg.evaluate(o=>document.querySelector(`.opt[data-o="${o}"]`).click(),wrong);await pg.waitForSelector('.feedback:not(:empty)');
+ const after=await pg.evaluate(()=>({y:scrollY,focus:document.activeElement?.className||''}));
+ ok('answering inside a game keeps the scroll position (no jump to the top)',sy===0||Math.abs(after.y-sy)<4,{sy,after});
+ ok('after an answer focus moves to the result line, so it is read out and the child keeps their place',/feedback/.test(after.focus),after);
+ await pg.locator(`.opt[data-o="${ans}"]`).tap();await pg.waitForSelector('.feedback.ok');
+ ok('a correct answer after a miss is not a practice win',/Practice wins: 0/.test(await pg.textContent('.caption')),await pg.textContent('.caption'));
+ await pg.tap('[data-act=again]');await pg.waitForSelector('.opts:not(:has(.opt:disabled))');
+ const ans2=await pg.evaluate(()=>window.__t.game().q.ans);await pg.locator(`.opt[data-o="${ans2}"]`).tap();await pg.waitForSelector('.feedback.ok');
  ok('a first-try correct answer shows a practice win',/Practice wins: 1/.test(await pg.textContent('.caption')),await pg.textContent('.caption'));
  ok('practice wins never add stars (stars are for writing)',(await pg.textContent('.starpill b'))===starsBefore);}
 else ok('test hook window.__t is available',false);

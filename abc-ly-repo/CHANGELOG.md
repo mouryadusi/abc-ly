@@ -61,3 +61,10 @@ Native iOS/Android projects, real-device testing, accounts/backend, native-speak
 - **Fixed:** an alphabet / revision finish screen with restart, play and home; Back disabled on the first letter; "Practice wins" (first-try game answers, derived from saved data, no storage change) shown in every game, kept apart from stars so mastery still needs tracing, guided writing and memory; guard on the next-stage button.
 - **Scrolling:** the page is the scroller (no nested scroll containers). Real touch-swipe tests (`flow.e2e.cjs`, 14 checks) confirm swipes beside and below the writing square scroll the page. A swipe on the square itself draws, by design. I could not reproduce a scrolling failure in Chromium; if it persists on the iPhone it is native-shell related (send `CapacitorView.swift`).
 - Tests: new `flow.e2e.cjs`; no existing test changed this round.
+
+## 8 Dec (2) — security and accessibility (branch dev-security-a11y)
+- **PIN:** PBKDF2 raised to 600,000 iterations with in-place upgrade of older hashes; a 4-digit PIN can still be brute-forced offline by someone who can read the device's storage (the PIN is a parental speed bump, not a security boundary).
+- **Test hook:** `window.__t` (exposes saved data) removed from the installed app and any hosted site; only on localhost/127.0.0.1 in a browser.
+- **Keyboard pen** for writing, announcements, and focus/scroll kept in games (see docs/ACCESSIBILITY_REPORT.md).
+- **Language ladder renamed** to planned, interface-translated, content-available, audio-available, native-reviewed, fully-verified. Today: 103 planned, 4 content-available.
+- Tests: new `keyboard.e2e.cjs` (14), PIN upgrade unit test, `support-level.test.mjs` rewritten for the new ladder (same intent: no automatic promotion), `touch.e2e.cjs` (+3), `flow.e2e.cjs` (+3). No test deleted or weakened.

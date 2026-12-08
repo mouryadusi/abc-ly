@@ -22,6 +22,6 @@
 ## Added 7 Dec (learning rebuild)
 - No native-speaker audio exists. Device voices are unverified and a letter's sound is silent until a grown-up records it.
 - Word lists are unreviewed drafts. Missing letter uses 25 / 28 / 21 / 27 words (en / hi / te / ar); only the first letter of a word is hidden.
-- 103 of 107 languages are planned; nothing is translated or learnable for them. No language is above content-drafted.
+- 103 of 107 languages are planned; nothing is translated or learnable for them. No language is above content-available.
 - Not verified on WKWebView, iPhone or iPad: audio, voices, Arabic shaping, touch and scrolling. Browser tests use Chromium.
 - Not done this round: a full redesign of every screen, keyboard path for writing stages, screen-reader announcements in games, tracing feedback changes, dynamic language-module loading for languages beyond the four.

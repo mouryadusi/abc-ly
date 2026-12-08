@@ -89,3 +89,6 @@ Node 241 of 241; headless Chromium 720 checks in 17 suites, 0 failed (new: `touc
 
 ## Run of 8 Dec 2026 (completion flow, scrolling) — logs in `test-reports/`
 Node 241 of 241; headless Chromium 731 checks in 18 suites, 0 failed (new: `flow.e2e.cjs`, 14: alphabet finish screen, Back guard, practice wins, real touch swipes); bundle check 774 of 774; build reproducible. Performance (4x CPU, fast 3G): cold start to first painted screen 3199 ms, first-visit download 944 KB (budgets 4000 ms / 1300 KB). WKWebView, Simulator and devices: not run.
+
+## Run of 8 Dec 2026 (security and accessibility) — logs in `test-reports/`
+Node 243 of 243; headless Chromium 751 checks in 19 suites, 0 failed (new: `keyboard.e2e.cjs` 14); bundle check 774 of 774; build reproducible; local PostgreSQL checks pass. VoiceOver, TalkBack, Switch Control, WKWebView, Simulator and devices: not run.

@@ -75,3 +75,18 @@ test('backup: hostile or damaged files are rejected or stripped to known fields'
   assert.equal(s.activity[r.profile.id][5].sec, 86_400);
   assert.equal(importProfile(s, evil.replace('Zed', '<b>x'), known).code, 'err.name.symbols');
 });
+
+test('an older, cheaper PIN hash is upgraded in place after a correct PIN, and still verifies', async () => {
+  const { setPin, checkPin, ITERATIONS } = await import('../src/controls/controls.js');
+  const s = {}; await setPin(s, '2468');
+  assert.equal(s.lock.iterations, ITERATIONS);
+  // simulate a lock saved by an earlier version (120,000 iterations)
+  const salt = s.lock.salt, key = await crypto.subtle.importKey('raw', new TextEncoder().encode('2468'), 'PBKDF2', false, ['deriveBits']);
+  const old = Buffer.from(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: new TextEncoder().encode(salt), iterations: 120_000 }, key, 256)).toString('hex');
+  s.lock = { salt, iterations: 120_000, hash: old, fails: 0, until: 0 };
+  assert.equal(await checkPin(s, '1111'), 'wrong');
+  assert.equal(s.lock.iterations, 120_000, 'a wrong PIN must not upgrade');
+  assert.equal(await checkPin(s, '2468'), 'ok');
+  assert.equal(s.lock.iterations, ITERATIONS); assert.notEqual(s.lock.salt, salt); assert.notEqual(s.lock.hash, old);
+  assert.equal(await checkPin(s, '2468'), 'ok');
+});

@@ -5,7 +5,7 @@ import { coverageScore, G } from '../../src/engine/coverage.js';
 import { GLYPH_FRAME } from '../../src/engine/strokes.js';
 import { drawStarts, replay } from './strokedraw.js';
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-export function createWriter({ guide, ink, box, onChange = () => {} }) {
+export function createWriter({ guide, ink, box, onChange = () => {}, announce = () => {}, words = {} }) {
   let strokes = [], redo = [], erase = false, active = null, cur = null, mode = '', ch = '', font = 'sans-serif', colour = 1, template = null, stopDemo = null, penSeen = false, dead = false;
   const ro = new ResizeObserver(() => size()); ro.observe(box);
   function size() {
@@ -51,6 +51,26 @@ export function createWriter({ guide, ink, box, onChange = () => {} }) {
     // Once a stylus is in use, ignore touches so a resting hand does not leave marks.
     if (active !== null || (e.pointerType === 'mouse' && e.button !== 0) || (penSeen && e.pointerType === 'touch')) return;
     endDemo(); active = e.pointerId; ink.setPointerCapture(e.pointerId); cur = { e: erase, c: colour, p: [pt(e)] }; strokes.push(cur); redo = []; paint(ink.getContext('2d'), ink.width, cur, 0); e.preventDefault();
+  });
+  // Keyboard pen, for people who cannot use a touch screen or mouse (keyboard, Switch Control, some screen-reader setups):
+  // arrow keys move a visible pen, Space or Enter lowers or lifts it, Shift takes bigger steps, Escape lifts it.
+  const kb = { x: 0.5, y: 0.5, down: false }, cursor = Object.assign(document.createElement('span'), { className: 'pen-cursor', hidden: true }); cursor.setAttribute('aria-hidden', 'true'); box.append(cursor);
+  const place = () => { cursor.style.left = kb.x * 100 + '%'; cursor.style.top = kb.y * 100 + '%'; cursor.classList.toggle('down', kb.down); };
+  const lift = () => { if (!kb.down) return; kb.down = false; active = null; place(); changed(); };
+  ink.addEventListener('focus', () => { if (!ink.matches(':focus-visible')) return; cursor.hidden = false; place(); });
+  ink.addEventListener('blur', () => { lift(); cursor.hidden = true; });
+  ink.addEventListener('keydown', e => {
+    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key], step = e.shiftKey ? 0.08 : 0.025;
+    if (d) {
+      e.preventDefault(); cursor.hidden = false; endDemo();
+      kb.x = Math.min(1, Math.max(0, kb.x + d[0] * step)); kb.y = Math.min(1, Math.max(0, kb.y + d[1] * step));
+      if (kb.down && cur) { const n = cur.p.length; cur.p.push([kb.x, kb.y]); paint(ink.getContext('2d'), ink.width, cur, n); }
+      place();
+    } else if (e.key === ' ' || e.key === 'Enter') {
+      e.preventDefault(); cursor.hidden = false;
+      if (kb.down) { lift(); announce(words.up ?? ''); }
+      else if (active === null) { endDemo(); kb.down = true; active = 'kb'; cur = { e: erase, c: colour, p: [[kb.x, kb.y]] }; strokes.push(cur); redo = []; paint(ink.getContext('2d'), ink.width, cur, 0); place(); announce(words.down ?? ''); }
+    } else if (e.key === 'Escape' && kb.down) { e.preventDefault(); lift(); announce(words.up ?? ''); }
   });
   ink.addEventListener('pointermove', e => { if (e.pointerId !== active) return; const n = cur.p.length; cur.p.push(pt(e)); paint(ink.getContext('2d'), ink.width, cur, n); e.preventDefault(); });
   ['pointerup', 'pointercancel'].forEach(t => ink.addEventListener(t, e => { if (e.pointerId === active) { active = null; changed(); } }));
