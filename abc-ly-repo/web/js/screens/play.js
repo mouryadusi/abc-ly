@@ -4,6 +4,7 @@ import { recordRecognition } from '../../../src/progress/store.js';
 import { logGame } from '../../../src/progress/activity.js';
 import { makePuzzle, makeChoice } from '../../../src/learning/puzzle.js';
 import { makeGap } from '../../../src/learning/wordgap.js';
+import { practiceWins } from '../../../src/learning/rewards.js';
 import { pairsForAge, buildDeck, createGame, pick, resolveMiss } from '../../../src/learning/memory.js';
 import { makePop, popBubble, makeOrder, placeTile } from '../../../src/learning/games.js';
 import { play, voiceFor, hasClip } from '../audio.js';
@@ -32,7 +33,7 @@ export function vPlay() {
     return render(`<h1>${T('play.h1')}</h1>${langChips('gl', code)}<div class="games section">${GAMES.map(g => `<section class="card game game-${g}" aria-labelledby="gm-${g}"><div class="game-art"><svg viewBox="0 0 90 74" aria-hidden="true">${ART[g]}</svg></div><h2 id="gm-${g}">${T('play.' + g + '.title')}</h2><p>${esc(body[g])}</p><button class="btn" data-act="game" data-g="${g}">${ic('play')}${T('act.play')}</button></section>`).join('')}</div>`);
   }
   const back = `<div class="row"><button class="btn btn--quiet" data-act="games">${ic('back')}${T('play.all')}</button></div>`;
-  const groups = l.groups.map(g => g.characters), score = G.n ? `<p class="caption">${T('play.score', { ok: G.ok, n: G.n })}</p>` : '';
+  const groups = l.groups.map(g => g.characters), score = G.n ? `<p class="caption">${T('play.score', { ok: G.ok, n: G.n })} · ${T('play.wins', { n: practiceWins(app.S.progress[p.id]) })}</p>` : '';
   const font = `style="font-family:${fontOf(l)}"`;
   const head = title => `${back}<div class="game-head">${lipi('think', { colour: p.buddy })}<h1>${title}</h1></div>`;
   const opts = q => `<div class="opts" dir="${l.direction}">${q.opts.map(o => `<button class="opt" data-act="opt" data-o="${esc(o)}" lang="${code}" ${font}>${esc(o)}</button>`).join('')}</div>`;

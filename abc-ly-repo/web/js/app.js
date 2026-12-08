@@ -13,15 +13,16 @@ import * as home from './screens/home.js';
 import * as lesson from './screens/lesson.js';
 import * as play from './screens/play.js';
 import * as rewards from './screens/rewards.js';
+import * as finish from './screens/finish.js';
 import * as gate from './screens/gate.js';
 import * as parent from './screens/parent.js';
 import { lipi } from './art/mascot.js';
 
 const ROUTES = {
   welcome: () => onboarding.openOnboarding(false), add: () => onboarding.openOnboarding(true), home: home.vHome, letter: lesson.vLetter,
-  play: play.vPlay, rewards: rewards.vRewards, gate: gate.vGate, parent: parent.vParent, break: gate.vBreak,
+  play: play.vPlay, finish: finish.vFinish, rewards: rewards.vRewards, gate: gate.vGate, parent: parent.vParent, break: gate.vBreak,
 };
-const CHILD_ROUTES = ['home', 'letter', 'play', 'rewards'];
+const CHILD_ROUTES = ['home', 'letter', 'play', 'rewards', 'finish'];
 // Object.hasOwn: a hash such as #constructor must not count as a route (it used to stop the time limit from counting).
 const routeName = () => { const r = location.hash.slice(1); return Object.hasOwn(ROUTES, r) ? r : 'home'; };
 
@@ -110,7 +111,7 @@ addEventListener('storage', e => {
 for (const e of ['pointerdown', 'pointermove', 'keydown']) addEventListener(e, () => { lastInput = Date.now(); }, { passive: true });
 
 // ---------- events ----------
-const screens = [onboarding, home, lesson, play, gate, parent];
+const screens = [onboarding, home, lesson, play, finish, gate, parent];
 const merge = key => Object.assign({}, ...screens.map(m => m[key] ?? {}));
 const actions = merge('actions'), submits = merge('submits');
 // "who" appears on home and the break screen; "erase" in a lesson is the rubber, "erase-all" wipes the device.

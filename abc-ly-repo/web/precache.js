@@ -73,6 +73,7 @@ self.PRECACHE = {
   "js/audio.js",
   "js/core.js",
   "js/fx.js",
+  "js/screens/finish.js",
   "js/screens/gate.js",
   "js/screens/home.js",
   "js/screens/lesson.js",

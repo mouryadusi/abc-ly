@@ -55,3 +55,9 @@ Native iOS/Android projects, real-device testing, accounts/backend, native-speak
 - **Support ladder** (`src/i18n/support.js`): planned, infrastructure, content-drafted, native-reviewed, educator-approved, fully-supported. Derived from records with named reviewers and dates. Today 4 languages are content-drafted and 103 planned.
 - Reports: docs/LANGUAGE_COVERAGE_AND_AUDIO.md, docs/MISSING_LETTER_VALIDATION.md (`npm run learning:report`).
 - **Tests changed (none deleted or skipped):** `app.e2e.cjs` waits for `.gap-word, .seq` (the game now has two question shapes) and waits for the audio message, which is now asynchronous; `i18n-usage.test.mjs` declares the new `voice.kind.` key family. New: `wordgap.test.mjs` (22 with audio-plan), `audio-plan.test.mjs`, `support-level.test.mjs`, `audio.e2e.cjs` (22).
+
+## 8 Dec — completion flow, points, scrolling (branch dev-premium-ownership)
+- **Defects found:** (1) the last letter's Next silently wrapped to letter one, so finishing an alphabet had no ending; (2) Back on the first letter wrapped to the last letter; (3) games gave no visible reward at all; (4) the "next stage" button crashed if there was no further stage.
+- **Fixed:** an alphabet / revision finish screen with restart, play and home; Back disabled on the first letter; "Practice wins" (first-try game answers, derived from saved data, no storage change) shown in every game, kept apart from stars so mastery still needs tracing, guided writing and memory; guard on the next-stage button.
+- **Scrolling:** the page is the scroller (no nested scroll containers). Real touch-swipe tests (`flow.e2e.cjs`, 14 checks) confirm swipes beside and below the writing square scroll the page. A swipe on the square itself draws, by design. I could not reproduce a scrolling failure in Chromium; if it persists on the iPhone it is native-shell related (send `CapacitorView.swift`).
+- Tests: new `flow.e2e.cjs`; no existing test changed this round.

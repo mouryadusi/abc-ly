@@ -37,3 +37,8 @@ button.brand{font:inherit;color:inherit;background:none;border:0;padding:0;curso
 .gap-word .word-pic{font-size:1.1em}.gap-text{unicode-bidi:isolate}
 .gap-word .gap{display:inline-block;min-width:1.2em;text-align:center;border-bottom:.08em dashed var(--primary);color:var(--primary)}
 .btn.is-unavailable{opacity:.7}
+/* Only the writing square draws; the page padding around it stays free for scrolling swipes (tested in flow.e2e.cjs). */
+.finish{text-align:center;justify-items:center;padding-block:var(--s5)}
+.finish-art .lipi{width:9rem}
+.finish .row{justify-content:center}
+@media (prefers-reduced-motion:no-preference){.finish-art .lipi{animation:finish-bob 1.6s ease-in-out infinite alternate}@keyframes finish-bob{to{transform:translateY(-.5rem)}}}

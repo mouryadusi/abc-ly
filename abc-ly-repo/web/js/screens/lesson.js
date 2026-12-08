@@ -37,9 +37,12 @@ export function openLetter(c, stage = 0) {
   const p = activeProfile(app.S), code = lang();
   app.ui.ch = c; app.ui.stage = stage; markSeen(app.S, p.id, code, c); app.S.last = { lang: code, ch: c }; persist(); go('letter');
 }
+const firstInList = () => { const q = app.ui.rq.length && app.ui.rq.includes(app.ui.ch); return (q ? app.ui.rq : chars(lang())).indexOf(app.ui.ch) === 0; };
 function step(d) {
   const code = lang(), q = app.ui.rq.length && app.ui.rq.includes(app.ui.ch), f = q ? app.ui.rq : chars(code), i = f.indexOf(app.ui.ch);
-  openLetter(f[(i + d + f.length) % f.length], q ? 3 : 0);
+  if (d > 0 && i === f.length - 1) { app.ui.finish = { code, kind: q ? 'revision' : 'alphabet' }; app.ui.rq = []; return go('finish'); }   // the end of the list is a milestone, not a silent wrap-around
+  if (d < 0 && i <= 0) return;
+  openLetter(f[i + d], q ? 3 : 0);
 }
 
 export function vLetter() {
@@ -48,7 +51,7 @@ export function vLetter() {
   if (!app.ui.ch || !chars(lang()).includes(app.ui.ch)) return go('home');
   const p = activeProfile(S), code = lang(), l = app.LANGS[code], cs = chars(code), gi = l.groups.findIndex(x => x.characters.includes(app.ui.ch)), i = cs.indexOf(app.ui.ch), st = app.ui.stage;
   const set = strokeSet(), n = stars(record()), suggested = planFor(p.age).stages;
-  const nav = `<div class="row step-nav"><button class="btn btn--quiet" data-act="prev">${ic('back')}${T('step.prev')}</button><button class="btn btn--quiet" data-act="next">${T('step.next')}${ic('next')}</button></div>`;
+  const nav = `<div class="row step-nav"><button class="btn btn--quiet" data-act="prev"${firstInList() ? ' disabled' : ''}>${ic('back')}${T('step.prev')}</button><button class="btn btn--quiet" data-act="next">${T('step.next')}${ic('next')}</button></div>`;
   const head = `<div class="lesson-head"><button class="btn btn--quiet btn--back" data-go="home">${ic('back')}${T('tool.back')}</button>
 <p class="cat">${esc(groupTitle(code, gi))} · <bdi>${esc(T('letter.of', { n: i + 1, total: cs.length }))}</bdi></p>
 <span class="lesson-stars" role="img" aria-label="${esc(T('a11y.letterStars', { n }))}">${stars3(n)}</span></div>
@@ -147,7 +150,7 @@ export const actions = {
       return say(s.cov < 0.55 ? T('fb.low', { c }) : !passes(s) ? T('fb.wander') : strokeAdvice(strokes));
     }
     say(strokes ? T('stroke.good') : T('fb.good', { c }), true);
-    const goNext = `<button class="btn btn--accent" data-act="stage" data-s="${app.ui.stage + 1}">${T('fb.nextStage', { stage: stageNames()[app.ui.stage + 1].toLowerCase() })}${ic('next')}</button>`;
+    const nextName = stageNames()[app.ui.stage + 1], goNext = nextName ? `<button class="btn btn--accent" data-act="stage" data-s="${app.ui.stage + 1}">${T('fb.nextStage', { stage: nextName.toLowerCase() })}${ic('next')}</button>` : '';
     const moreLetters = planFor(p.age).stages.includes(app.ui.stage + 1) ? '' : `<button class="btn" data-act="next">${T('tool.next')}${ic('next')}</button>`;
     $('#after').innerHTML = goNext + moreLetters;
     reward(before);

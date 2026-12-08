@@ -14,3 +14,6 @@ export function nextSticker(total) {
   const s = STICKERS.find(x => total < x.need);
   return s ? { id: s.id, need: s.need, left: s.need - total } : null;
 }
+
+// Practice wins: first-try correct answers in games. They are for encouragement only and never count towards mastery or stars.
+export const practiceWins = (childProgress = {}) => Object.values(childProgress).flatMap(L => Object.values(L)).reduce((n, r) => n + (r?.rg || 0), 0);
