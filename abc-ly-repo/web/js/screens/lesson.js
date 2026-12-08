@@ -104,7 +104,7 @@ function reward(before) {
   const el = view.querySelector('.lesson-stars');
   if (el) { const n = stars(record()); el.innerHTML = stars3(n); el.setAttribute('aria-label', T('a11y.letterStars', { n })); }
   const pill = view.querySelector('.starpill');
-  if (pill) { pill.querySelector('b').textContent = after; pill.setAttribute('aria-label', T('a11y.stars', { n: after })); }
+  if (pill) { pill.querySelector('b').textContent = after; pill.setAttribute('aria-label', T('a11y.stars', { n: after })); if (after > before) { pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); } }
   const fresh = unlocked(after).filter(id => !unlocked(before).includes(id));
   if (fresh.length) view.querySelector('.unlock')?.remove(); // an unopened sticker stays on screen until a newer one
   if (fresh.length) $('#fb').insertAdjacentHTML('afterend', `<button class="unlock" data-go="rewards">${sticker(fresh[0])}<span><b>${T('rewards.new')}</b><small>${T('sticker.' + fresh[0])}</small></span></button>`);

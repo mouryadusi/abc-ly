@@ -86,3 +86,6 @@ Tests changed (none deleted or skipped): `offline.e2e.cjs` expected the root to 
 
 ## Run of 7 Dec 2026 (learning rebuild) — logs in `test-reports/`
 Node 241 of 241; headless Chromium 720 checks in 17 suites, 0 failed (new: `touch.e2e.cjs` 30, `audio.e2e.cjs` 22); bundle check 739 of 739; build reproducible; local PostgreSQL checks pass. Performance (4x CPU, fast 3G): cold start to first painted screen 3195 ms (was 3251), first-visit download 938 KB (was 919 KB), budgets 4000 ms / 1300 KB. WKWebView, Simulator and devices: not run.
+
+## Run of 8 Dec 2026 (completion flow, scrolling) — logs in `test-reports/`
+Node 241 of 241; headless Chromium 731 checks in 18 suites, 0 failed (new: `flow.e2e.cjs`, 14: alphabet finish screen, Back guard, practice wins, real touch swipes); bundle check 774 of 774; build reproducible. Performance (4x CPU, fast 3G): cold start to first painted screen 3199 ms, first-visit download 944 KB (budgets 4000 ms / 1300 KB). WKWebView, Simulator and devices: not run.
