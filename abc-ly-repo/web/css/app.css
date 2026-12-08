@@ -346,3 +346,7 @@ main.content,.topbar{padding-inline:min(var(--s4),5vw)}
 main.content :where(span,.word-pic,.word){max-width:100%;min-width:0;overflow-wrap:anywhere}
 .plan li,.word-card{flex-wrap:wrap}
 .word-pic{font-size:min(1em,16vw)}
+
+/* iOS Dynamic Type: WebKit on Apple platforms resolves -apple-system-body to the reader's text-size setting, so every rem scales with it.
+   Other engines ignore the rule and keep 100%. NOT yet verified in WKWebView on a device. */
+@supports (font:-apple-system-body){html{font:-apple-system-body;font-family:var(--font-ui)}}

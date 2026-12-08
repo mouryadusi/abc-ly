@@ -7,6 +7,7 @@ Dates are 2026. Version in package.json is 0.3.0; web build id comes from the co
 - `store/listing.json` (draft, not submitted) with `test/store-listing.test.mjs` checking App Store and Google Play length limits and the honest disclosures. Limits are from memory of the store rules and need re-checking before use.
 - `docs/RELEASE_GATES.md`: gates A to J, none closed.
 - Tests changed: none altered or removed; two added files. The stage-tab grid minimum width was tuned after the flow test showed a layout change at normal size.
+- iOS Dynamic Type: feature-gated `font:-apple-system-body` rule (end of `web/css/app.css`) plus source-level `test/dynamic-type.test.mjs`. Not verified in WKWebView.
 
 ## 6 Dec — white screen on iPhone
 - Root cause (strongly supported, reproduced in a Capacitor-rule emulation, not yet proven in WKWebView): the root `index.html` redirected to the extensionless path `web/`, which Capacitor's iOS file handler answers with the root page again, so the app looped and never loaded. The root page now redirects to `web/index.html`. Details: `docs/IOS_WHITE_SCREEN_DIAGNOSIS.md`.
