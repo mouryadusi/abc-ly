@@ -1,0 +1,24 @@
+{
+  "_status": "DRAFT. Nothing submitted. Not reviewed by a lawyer, educator or native speaker. Wording must be re-checked against the store's current rules before use.",
+  "apple": {
+    "name": "ABC LY",
+    "subtitle": "Alphabet and handwriting",
+    "promotionalText": "Trace letters, hear sounds and play simple word games. Works offline. No ads, no tracking, no account.",
+    "keywords": "alphabet,handwriting,tracing,letters,kids,learning,phonics,Telugu,Hindi,Arabic,preschool",
+    "description": "ABC LY helps young children learn the letters of an alphabet and practise writing them.\n\nWhat children can do\n- Look at a letter, then trace it with a finger\n- Practise writing it with a guide and then from memory\n- Play short games such as finding the missing first letter of a word\n- Collect stickers as they practise\n\nWhat grown-ups should know\n- Works offline after install\n- No ads, no tracking and no account\n- Progress stays on the device\n- A parent area, protected by a PIN, lets a grown-up record a letter sound and manage data. The PIN is a simple barrier for children, not strong security\n- Telugu, Hindi and Arabic are an early preview. They have not been reviewed by native-speaker teachers yet, and letter sounds need recordings that are not included\n\nEnglish, Telugu, Hindi and Arabic letters are included.",
+    "releaseNotes": "First release candidate. Letter tracing, games, stickers and a parent area."
+  },
+  "googlePlay": {
+    "title": "ABC LY",
+    "shortDescription": "Learn and write letters. Offline, no ads, no tracking.",
+    "fullDescription": "ABC LY helps young children learn the letters of an alphabet and practise writing them.\n\nWhat children can do\n- Look at a letter, then trace it with a finger\n- Practise writing it with a guide and then from memory\n- Play short games such as finding the missing first letter of a word\n- Collect stickers as they practise\n\nWhat grown-ups should know\n- Works offline after install\n- No ads, no tracking and no account\n- Progress stays on the device\n- A parent area, protected by a PIN, lets a grown-up record a letter sound and manage data. The PIN is a simple barrier for children, not strong security\n- Telugu, Hindi and Arabic are an early preview and have not been reviewed by native-speaker teachers yet\n\nEnglish, Telugu, Hindi and Arabic letters are included."
+  },
+  "limits": {
+    "apple": { "name": 30, "subtitle": 30, "promotionalText": 170, "keywords": 100, "description": 4000, "releaseNotes": 4000 },
+    "googlePlay": { "title": 30, "shortDescription": 80, "fullDescription": 4000 }
+  },
+  "claimsToKeepTrue": [
+    "no ads", "no tracking", "no account", "works offline",
+    "Telugu, Hindi and Arabic previews are not native-reviewed"
+  ]
+}

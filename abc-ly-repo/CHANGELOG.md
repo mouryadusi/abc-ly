@@ -2,6 +2,12 @@
 
 Dates are 2026. Version in package.json is 0.3.0; web build id comes from the content hash (see release/RELEASE-MANIFEST.json). Nothing below has been tested on a real device.
 
+## 8 Dec (RC prep) — large text, store listing drafts, release gates
+- Layouts now reflow at 200% and 300% text size instead of scrolling sideways (CSS block at the end of `web/css/app.css`). New `test/textscale.e2e.cjs`, 45 checks, en and ar, nine screens. Chromium emulation only; iOS Dynamic Type is not honoured or tested.
+- `store/listing.json` (draft, not submitted) with `test/store-listing.test.mjs` checking App Store and Google Play length limits and the honest disclosures. Limits are from memory of the store rules and need re-checking before use.
+- `docs/RELEASE_GATES.md`: gates A to J, none closed.
+- Tests changed: none altered or removed; two added files. The stage-tab grid minimum width was tuned after the flow test showed a layout change at normal size.
+
 ## 6 Dec — white screen on iPhone
 - Root cause (strongly supported, reproduced in a Capacitor-rule emulation, not yet proven in WKWebView): the root `index.html` redirected to the extensionless path `web/`, which Capacitor's iOS file handler answers with the root page again, so the app looped and never loaded. The root page now redirects to `web/index.html`. Details: `docs/IOS_WHITE_SCREEN_DIAGNOSIS.md`.
 - Added `web/boot-guard.js` (visible start-up failure report), start-up stage tracking, `scripts/bundle-check.mjs`, `native:prepare` and `ios:check` start-up checks, version/build checks, and `test/capacitor-entry.e2e.cjs` (16 checks) plus bundle-check unit tests.
