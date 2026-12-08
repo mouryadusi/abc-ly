@@ -15,7 +15,7 @@
     "db:test": "node scripts/db-test.mjs",
     "strokes:queue": "node scripts/review-queue.mjs te",
     "strokes:add": "node scripts/strokes-add.mjs",
-    "test:e2e": "node test/prototype.e2e.cjs && node test/author.e2e.cjs && node test/ds.e2e.cjs && node test/app.e2e.cjs && node test/i18n.e2e.cjs && node test/i18n-screens.e2e.cjs && node test/features.e2e.cjs && node test/offline.e2e.cjs && node test/native.e2e.cjs && node test/languages.e2e.cjs && node test/educator.e2e.cjs && node test/a11y.e2e.cjs && node test/textscale.e2e.cjs && node test/perf.e2e.cjs && node test/security.e2e.cjs && node test/capacitor-entry.e2e.cjs && node test/touch.e2e.cjs && node test/audio.e2e.cjs && node test/flow.e2e.cjs && node test/keyboard.e2e.cjs",
+    "test:e2e": "node test/prototype.e2e.cjs && node test/author.e2e.cjs && node test/ds.e2e.cjs && node test/app.e2e.cjs && node test/i18n.e2e.cjs && node test/i18n-screens.e2e.cjs && node test/features.e2e.cjs && node test/offline.e2e.cjs && node test/native.e2e.cjs && node test/languages.e2e.cjs && node test/educator.e2e.cjs && node test/a11y.e2e.cjs && node test/textscale.e2e.cjs && node test/perf.e2e.cjs && node test/security.e2e.cjs && node test/capacitor-entry.e2e.cjs && node test/touch.e2e.cjs && node test/audio.e2e.cjs && node test/flow.e2e.cjs && node test/keyboard.e2e.cjs && node test/build.e2e.cjs",
     "native:prepare": "node scripts/native-prepare.mjs",
     "native:configure": "node scripts/ios-configure.mjs",
     "native:art": "node scripts/build-ios-art.mjs",

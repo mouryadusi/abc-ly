@@ -19,10 +19,10 @@ The ladder is derived from records on file, never typed in. A level needs everyt
 
 | Language | Tag | Level | Script | Dir | Letters | Example words | Interface strings | Strokes approved |
 |---|---|---|---|---|---|---|---|---|
-| English | `en` | content-available | Latn | ltr | 52 | 25 (draft) | 414/414 | 0 of 52 |
-| Telugu | `te` | content-available | Telu | ltr | 52 | 36 (draft) | 414/414 | 0 of 52 |
-| Hindi | `hi` | content-available | Deva | ltr | 46 | 40 (draft) | 414/414 | 0 of 46 |
-| Arabic | `ar` | content-available | Arab | rtl | 28 | 27 (draft) | 422/414 | 0 of 28 |
+| English | `en` | content-available | Latn | ltr | 52 | 25 (draft) | 422/422 | 0 of 52 |
+| Telugu | `te` | content-available | Telu | ltr | 52 | 36 (draft) | 422/422 | 0 of 52 |
+| Hindi | `hi` | content-available | Deva | ltr | 46 | 40 (draft) | 422/422 | 0 of 46 |
+| Arabic | `ar` | content-available | Arab | rtl | 28 | 27 (draft) | 430/422 | 0 of 28 |
 
 The other 103 languages are at **planned**: no interface translation, no letters, no audio.
 

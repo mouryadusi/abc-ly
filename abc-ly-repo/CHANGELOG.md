@@ -2,6 +2,12 @@
 
 Dates are 2026. Version in package.json is 0.3.0; web build id comes from the content hash (see release/RELEASE-MANIFEST.json). Nothing below has been tested on a real device.
 
+## 9 Dec (branch dev-final-rc1) — Word building game
+- New game "Build the word": spell a picture word from shuffled letters, using each language's own word list (`src/learning/wordbuild.js`, screen in `web/js/screens/play.js`). Tiles are visible letters, so Telugu/Hindi syllables stay whole and Arabic letters join when placed. A wrong letter is a gentle miss; Take back removes one letter; finishing speaks the word through the audio service (honest "unavailable" when no voice or recording).
+- Tests added: `test/wordbuild.test.mjs` (5 unit tests, 2000 generated questions per language re-checked by an independent verifier, fault injection) and `test/build.e2e.cjs` (37 checks, 4 languages, touch). The unit test found a real flaw (a 2-letter word could be handed over already in order); fixed.
+- Test changed (disclosed): `test/i18n-usage.test.mjs` game family list now includes `build`.
+- New strings (play.build.*) in en/te/hi/ar are unreviewed drafts; no native-speaker review has happened. Reports regenerated.
+
 ## 8 Dec (RC prep) — large text, store listing drafts, release gates
 - Layouts now reflow at 200% and 300% text size instead of scrolling sideways (CSS block at the end of `web/css/app.css`). New `test/textscale.e2e.cjs`, 45 checks, en and ar, nine screens. Chromium emulation only; iOS Dynamic Type is not honoured or tested.
 - `store/listing.json` (draft, not submitted) with `test/store-listing.test.mjs` checking App Store and Google Play length limits and the honest disclosures. Limits are from memory of the store rules and need re-checking before use.
