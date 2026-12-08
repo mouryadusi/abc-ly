@@ -307,3 +307,42 @@ summary{min-height:var(--target-parent);display:flex;align-items:center;cursor:p
 .form-glyph{font-size:2.4rem;line-height:1.4;min-height:1.4em}
 .form-cell--none .form-glyph{opacity:.35}
 .diag{max-height:10rem;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-m);padding:var(--s2);font-size:.8rem}
+
+/* Large text: layouts reflow instead of scrolling sideways when the reader's text size is raised (tested at 200% and 300% in test/textscale.e2e.cjs). */
+.topbar{flex-wrap:wrap;row-gap:var(--s2)}
+.brand{white-space:normal;min-width:0}
+.who-wrap{flex-wrap:wrap;justify-content:flex-end}
+.btn,.starpill,.tab,.chip{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.tabs{grid-template-columns:repeat(auto-fit,minmax(min(100%,6.5rem),1fr))}
+.stages{grid-template-columns:repeat(auto-fit,minmax(min(100%,4.25rem),1fr))}
+.tools{grid-template-columns:repeat(auto-fit,minmax(min(100%,7rem),1fr))}
+.world-switch .chips{grid-template-columns:repeat(auto-fit,minmax(min(100%,5.5rem),1fr))}
+.forms-row{grid-template-columns:repeat(auto-fit,minmax(min(100%,4rem),1fr))}
+.worlds{grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr))}
+.games{grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr))}
+.meter{grid-template-columns:minmax(0,1fr) auto}.meter>span:first-child{grid-column:1/-1}
+main.content,.onboard,.lesson,.panel{min-width:0}
+img,svg,canvas{max-width:100%}
+.crayons,.coach,.lesson-head,.lesson-stars{flex-wrap:wrap}
+.go-card,.next-sticker{flex-wrap:wrap}.go-text,.go-text b,.next-sticker>span:last-child,.next-sticker b{min-width:0;overflow-wrap:anywhere}
+.go-glyph{width:clamp(3rem,4rem,4rem)}
+button,.btn{overflow-wrap:anywhere}
+.ob-actions{display:flex;flex-wrap:wrap;gap:var(--s2)}
+.ob-actions>*{flex:1 1 auto}
+.lang-chip,.chip{min-width:0}
+.bubble{max-width:min(16rem,100%);overflow-wrap:anywhere}
+.hero-buddy{flex-wrap:wrap}
+.group-count{white-space:normal}
+.game-head{flex-wrap:wrap;min-width:0}.game-head h1,h1,h2,h3{overflow-wrap:anywhere;min-width:0}
+.gap-word{flex-wrap:wrap;gap:var(--s2);padding:var(--s3);max-width:100%}
+.gap-text,.gap-word>*{min-width:0;overflow-wrap:anywhere}
+.stickers{grid-template-columns:repeat(auto-fill,minmax(min(100%,7rem),1fr))}
+.sticker-slot{min-width:0;overflow-wrap:anywhere}
+.onboard,.onboard>*{min-width:0;max-width:100%}
+.hero{padding-inline:0}
+main.content :where(div,section,ul,ol,li,label,button,h1,h2,h3,p,small,b){max-width:100%;min-width:0;box-sizing:border-box}
+main.content,.topbar{padding-inline:min(var(--s4),5vw)}
+.glyph{max-width:100%;font-size:min(var(--glyph-xl),48vw)}
+main.content :where(span,.word-pic,.word){max-width:100%;min-width:0;overflow-wrap:anywhere}
+.plan li,.word-card{flex-wrap:wrap}
+.word-pic{font-size:min(1em,16vw)}
