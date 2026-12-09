@@ -3,7 +3,7 @@ import {STRINGS,UI_LANGS} from '../src/i18n/strings.js';
 import {STICKERS} from '../src/learning/rewards.js';
 import {BUDDIES,AGE_BANDS} from '../src/progress/store.js';
 import {validateWords} from '../src/content/words.js';
-const GAMES=['missing','pairs','listen','pop','order','build','count'];
+const GAMES=['missing','pairs','listen','pop','order','build','count','sums'];
 const read=f=>fs.readFileSync(new URL(f,import.meta.url),'utf8');
 const review=JSON.parse(read('../src/i18n/review.json'));
 // Every file under web/js is app source, so a new screen cannot slip past these checks.

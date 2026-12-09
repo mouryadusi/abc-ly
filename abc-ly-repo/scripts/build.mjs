@@ -38,7 +38,7 @@ export function build(out = path.join(ROOT, 'dist')) {
   }
   fs.rmSync(out, { recursive: true, force: true });
   const files = listFiles(), v = version(files);
-  const copy = rel => { const to = path.join(out, rel); fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(path.join(ROOT, rel), to); };
+  const copy = rel => { const to = path.join(out, rel); fs.mkdirSync(path.dirname(to), { recursive: true }); if (rel.endsWith('.css')) fs.writeFileSync(to, fs.readFileSync(path.join(ROOT, rel), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')); else fs.copyFileSync(path.join(ROOT, rel), to); }; // CSS comments are not shipped (smaller offline bundle)
   for (const f of files) copy(path.posix.join('web', f));
   copy('web/sw.js');
   for (const f of fs.readdirSync(path.join(ROOT, 'web/fonts/licenses'))) copy(`web/fonts/licenses/${f}`);

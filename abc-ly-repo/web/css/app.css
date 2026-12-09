@@ -352,3 +352,7 @@ main.content :where(span,.word-pic,.word){max-width:100%;min-width:0;overflow-wr
 @supports (font:-apple-system-body){html{font:-apple-system-body;font-family:var(--font-ui)}}
 .count-pics{list-style:none;margin:var(--s3) auto;padding:var(--s3);display:flex;flex-wrap:wrap;gap:var(--s2);justify-content:center;max-width:26rem;background:var(--surface);border:2px solid var(--line);border-radius:var(--r-l);font-size:clamp(1.75rem,9vw,2.5rem);line-height:1.2}
 .count-pics li{margin:0}
+.sum-eq{display:flex;flex-wrap:wrap;gap:var(--s2);justify-content:center;align-items:center;margin:var(--s3) 0;font:800 clamp(2rem,10vw,3rem) var(--font-display)}
+.sum-n{min-width:1.5em;text-align:center;padding:var(--s1) var(--s2);background:var(--surface);border:2px solid var(--line);border-radius:var(--r-m)}
+.sum-pics{display:flex;flex-wrap:wrap;gap:var(--s3);justify-content:center;align-items:center;font-size:clamp(1.25rem,6vw,1.75rem);margin-bottom:var(--s3)}
+.sum-grp{display:inline-block;max-width:100%;overflow-wrap:anywhere;line-height:1.3}

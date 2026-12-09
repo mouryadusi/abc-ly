@@ -40,6 +40,7 @@ self.PRECACHE = {
   "../src/learning/puzzle.js",
   "../src/learning/rewards.js",
   "../src/learning/srs.js",
+  "../src/learning/sums.js",
   "../src/learning/wordbuild.js",
   "../src/learning/wordgap.js",
   "../src/progress/activity.js",

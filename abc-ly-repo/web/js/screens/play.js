@@ -4,6 +4,7 @@ import { recordRecognition } from '../../../src/progress/store.js';
 import { logGame } from '../../../src/progress/activity.js';
 import { makePuzzle, makeChoice } from '../../../src/learning/puzzle.js';
 import { makeGap } from '../../../src/learning/wordgap.js';
+import { makeSum, answerSum } from '../../../src/learning/sums.js';
 import { makeCount, answerCount } from '../../../src/learning/counting.js';
 import { makeBuild, placeBuild, undoBuild, builtText } from '../../../src/learning/wordbuild.js';
 import { practiceWins } from '../../../src/learning/rewards.js';
@@ -14,6 +15,7 @@ import { lipi } from '../art/mascot.js';
 import { sound, celebrate } from '../fx.js';
 
 const ART = {
+  sums: `<text x="8" y="50" font-size="34" font-weight="800" fill="#fff" opacity=".9">+</text><text x="46" y="50" font-size="34" font-weight="800" fill="#fff" opacity=".75">−</text>`,
   count: `<circle cx="22" cy="40" r="11" fill="#fff" opacity=".9"/><circle cx="46" cy="26" r="11" fill="#fff" opacity=".75"/><circle cx="68" cy="44" r="11" fill="#fff" opacity=".9"/>`,
   build: `<rect x="6" y="44" width="22" height="20" rx="5" fill="#fff" opacity=".7"/><rect x="34" y="44" width="22" height="20" rx="5" fill="#fff" opacity=".7"/><rect x="62" y="44" width="22" height="20" rx="5" fill="#fff" opacity=".7"/><rect x="20" y="12" width="22" height="20" rx="5" fill="#fff" opacity=".95"/><rect x="48" y="12" width="22" height="20" rx="5" fill="#fff" opacity=".95"/>`,
   missing: `<rect x="6" y="22" width="22" height="30" rx="7" fill="#fff"/><rect x="33" y="22" width="22" height="30" rx="7" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="5 5"/><rect x="60" y="22" width="22" height="30" rx="7" fill="#fff"/><path d="M40 33q0-6 5-6t5 5q0 3-5 6v3" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/><circle cx="45" cy="46" r="2.4" fill="#fff"/>`,
@@ -22,7 +24,7 @@ const ART = {
   pop: `<circle cx="30" cy="42" r="20" fill="#fff"/><circle cx="63" cy="24" r="14" fill="#fff" opacity=".75"/><circle cx="66" cy="56" r="9" fill="#fff" opacity=".55"/><path d="M20 35q3-8 10-10" fill="none" stroke="#F2A33A" stroke-width="4" stroke-linecap="round"/>`,
   order: `<rect x="8" y="46" width="20" height="18" rx="5" fill="#fff" opacity=".6"/><rect x="34" y="32" width="20" height="32" rx="5" fill="#fff" opacity=".8"/><rect x="60" y="14" width="20" height="50" rx="5" fill="#fff"/><path d="M10 28l22-12m0 0h-11m11 0l-4 10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`,
 };
-export const GAMES = ['missing', 'pairs', 'listen', 'pop', 'order', 'build', 'count'];
+export const GAMES = ['missing', 'pairs', 'listen', 'pop', 'order', 'build', 'count', 'sums'];
 // Listening needs sound: a device voice, or at least four family recordings from one group.
 const recordedGroups = code => app.LANGS[code].groups.map(g => g.characters.filter(c => hasClip(code, c))).filter(g => g.length >= 4);
 const listenGroups = code => (voiceFor(code) ? app.LANGS[code].groups.map(g => g.characters) : recordedGroups(code));
@@ -35,7 +37,7 @@ export function vPlay() {
   const here = G ? 'play:' + G.g : 'play', stay = G && app.ui.shown === here; app.ui.shown = here;
   const render = inner => page(inner, { tab: 'play', kind: 'child', stay });
   if (!G) {
-    const body = { missing: T('play.missing.body'), pairs: T('play.pairs.body', { pairs: pairsForAge(p.age), age }), listen: T('play.listen.body', { lang: langName(code) }), pop: T('play.pop.body'), order: T('play.order.body'), build: T('play.build.body'), count: T('play.count.body') };
+    const body = { missing: T('play.missing.body'), pairs: T('play.pairs.body', { pairs: pairsForAge(p.age), age }), listen: T('play.listen.body', { lang: langName(code) }), pop: T('play.pop.body'), order: T('play.order.body'), build: T('play.build.body'), count: T('play.count.body'), sums: T('play.sums.body') };
     return render(`<h1>${T('play.h1')}</h1>${langChips('gl', code)}<div class="games section">${GAMES.map(g => `<section class="card game game-${g}" aria-labelledby="gm-${g}"><div class="game-art"><svg viewBox="0 0 90 74" aria-hidden="true">${ART[g]}</svg></div><h2 id="gm-${g}">${T('play.' + g + '.title')}</h2><p>${esc(body[g])}</p><button class="btn" data-act="game" data-g="${g}">${ic('play')}${T('act.play')}</button></section>`).join('')}</div>`);
   }
   const back = `<div class="row"><button class="btn btn--quiet" data-act="games">${ic('back')}${T('play.all')}</button></div>`;
@@ -76,6 +78,16 @@ export function vPlay() {
     return render(`${head(T('play.count.title'))}<p>${T('play.count.instr')}</p>
 <ul class="count-pics" aria-label="${T('play.count.pics')}">${q.items.map(() => `<li>${q.pic}</li>`).join('')}</ul>
 <div class="opts">${q.opts.map(o => `<button class="opt" data-act="cnt" data-o="${o}"${q.done ? ' disabled' : ''}>${o}</button>`).join('')}</div>
+<p class="feedback ${q.done ? 'ok' : ''}" role="status" aria-live="polite">${q.done ? T('play.yes') : q.miss ? T('play.notThat') : ''}</p>${score}${q.done ? `<div class="row"><button class="btn btn--accent" data-act="again">${T('play.next')}</button></div>` : ''}`);
+  }
+  if (G.g === 'sums') {
+    const q = G.q ??= makeSum(p.age, { avoid: G.seen ??= [] });
+    if (!G.seen.includes(q.key)) { G.seen.push(q.key); if (G.seen.length > 5) G.seen.shift(); }
+    const sign = q.op === '+' ? '+' : '\u2212', grp = n => `<span class="sum-grp" aria-hidden="true">${Array.from({ length: n }, () => '🍎').join('')}</span>`;
+    return render(`${head(T('play.sums.title'))}<p>${T('play.sums.instr')}</p>
+<div class="sum-eq" dir="ltr" role="img" aria-label="${q.a} ${sign} ${q.b} = ?"><span class="sum-n">${q.a}</span><span class="sum-n">${sign}</span><span class="sum-n">${q.b}</span><span class="sum-n">=</span><span class="sum-n">${q.done ? q.ans : '?'}</span></div>
+<div class="sum-pics">${q.op === '+' ? grp(q.a) + '<span aria-hidden="true">+</span>' + grp(q.b) : grp(q.a)}</div>
+<div class="opts">${q.opts.map(o => `<button class="opt" data-act="sum" data-o="${o}"${q.done ? ' disabled' : ''}>${o}</button>`).join('')}</div>
 <p class="feedback ${q.done ? 'ok' : ''}" role="status" aria-live="polite">${q.done ? T('play.yes') : q.miss ? T('play.notThat') : ''}</p>${score}${q.done ? `<div class="row"><button class="btn btn--accent" data-act="again">${T('play.next')}</button></div>` : ''}`);
   }
   if (G.g === 'listen') {
@@ -129,6 +141,11 @@ export const actions = {
   bundo() { const q = app.ui.game.q; if (undoBuild(q)) { q.last = ''; sound('tap'); vPlay(); } },
   cnt(b) {
     const G = app.ui.game, q = G.q, r = answerCount(q, +b.dataset.o); if (r === 'ignored') return;
+    if (r === 'done') { G.n++; if (!q.miss) G.ok++; finished(); vPlay(); return celebrate(); }
+    sound('gentle'); vPlay();
+  },
+  sum(b) {
+    const G = app.ui.game, q = G.q, r = answerSum(q, +b.dataset.o); if (r === 'ignored') return;
     if (r === 'done') { G.n++; if (!q.miss) G.ok++; finished(); vPlay(); return celebrate(); }
     sound('gentle'); vPlay();
   },

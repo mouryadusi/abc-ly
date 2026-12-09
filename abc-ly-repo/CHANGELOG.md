@@ -2,6 +2,12 @@
 
 Dates are 2026. Version in package.json is 0.3.0; web build id comes from the content hash (see release/RELEASE-MANIFEST.json). Nothing below has been tested on a real device.
 
+## 9 Dec (branch dev-premium-final) — Add and take away, build trim, DB check
+- New game "Add and take away" (`src/learning/sums.js`): addition only within 5 for ages 3-4; addition and subtraction within 10 (5-6) and 20 (7-8); never negative; equation always left-to-right, labelled for screen readers. Tests: `test/sums.test.mjs` (4 unit, 5000 sums per band re-checked, fault injection), `test/sums.e2e.cjs` (37 checks, 4 languages, 200%/300% text).
+- Production build now drops CSS comments (`scripts/build.mjs`). The offline bundle had crossed the 1.3 MB budget test by 1 KB; the budget test is unchanged. Headroom is now about 1.5 KB, so the next feature must trim something else.
+- `npm run db:test` run against a local PostgreSQL 16: all checks passed. The app itself does not use PostgreSQL (offline-first localStorage/IndexedDB); the SQL under `supabase/` is an optional, unconnected backend design and says nothing about a real Supabase project.
+- Test changed (disclosed): game list in `test/i18n-usage.test.mjs` now includes `sums`. New play.sums.* strings in en/te/hi/ar are unreviewed drafts.
+
 ## 9 Dec (branch dev-premium-1.0) — Count them, source-ZIP verification
 - New game "Count them" (numbers and counting): count 1-5 / 1-10 / 1-20 pictures by age band and pick the number (`src/learning/counting.js`, screen in play.js). Digits 0-9 are used in every language (local digits not built). The picture group is labelled and each picture is its own list item so a screen reader user can count by moving through them. Tests: `test/counting.test.mjs` (4 unit, 5000 questions per band re-checked) and `test/count.e2e.cjs` (37 checks incl. 200% and 300% text).
 - `scripts/verify-source-zip.mjs`: extracts a source ZIP into a fresh directory, checks for secrets and build output, then runs the unit tests and the reproducible build from there.
