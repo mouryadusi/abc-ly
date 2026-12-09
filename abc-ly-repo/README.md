@@ -9,11 +9,16 @@ Multilingual alphabet learning and handwriting for children (English, Telugu, Hi
     npm run build                 # production-style bundle in dist/ (content gates + service-worker precache)
 
 ## Test
-    npm test                      # 124 unit tests (Node 22)
-    npm run test:e2e              # 522 browser checks, headless Chromium via Playwright
+    npm test                      # unit tests (Node 22 or later, no install step: the project has no dependencies)
+    npm run test:e2e              # browser checks in headless Chromium (needs Playwright installed globally or PLAYWRIGHT_PATH set)
     npm run db:test               # SQL isolation + privilege checks (needs a local PostgreSQL; not Supabase)
     npm run strokes:check         # stroke files obey the policy
     npm run release:check         # lists every open launch item (currently non-zero by design)
+
+## Verify a source ZIP
+    node scripts/verify-source-zip.mjs path/to/abc-ly-source.zip   # extracts to a fresh directory, checks for secrets/build output, runs unit tests and the build there
+
+Current counts and results are in `docs/TESTING.md` and `docs/RELEASE_GATES.md`; no store readiness is claimed.
 
 ## iOS
 Capacitor setup is prepared but not yet built; see `docs/IOS_SETUP.md`, `docs/IOS_QA_REPORT.md` and `docs/BLOCKERS.md`.

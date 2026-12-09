@@ -350,3 +350,5 @@ main.content :where(span,.word-pic,.word){max-width:100%;min-width:0;overflow-wr
 /* iOS Dynamic Type: WebKit on Apple platforms resolves -apple-system-body to the reader's text-size setting, so every rem scales with it.
    Other engines ignore the rule and keep 100%. NOT yet verified in WKWebView on a device. */
 @supports (font:-apple-system-body){html{font:-apple-system-body;font-family:var(--font-ui)}}
+.count-pics{list-style:none;margin:var(--s3) auto;padding:var(--s3);display:flex;flex-wrap:wrap;gap:var(--s2);justify-content:center;max-width:26rem;background:var(--surface);border:2px solid var(--line);border-radius:var(--r-l);font-size:clamp(1.75rem,9vw,2.5rem);line-height:1.2}
+.count-pics li{margin:0}

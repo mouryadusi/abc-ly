@@ -33,6 +33,7 @@ self.PRECACHE = {
   "../src/i18n/support.js",
   "../src/i18n/workflow.js",
   "../src/learning/achievements.js",
+  "../src/learning/counting.js",
   "../src/learning/games.js",
   "../src/learning/journey.js",
   "../src/learning/memory.js",

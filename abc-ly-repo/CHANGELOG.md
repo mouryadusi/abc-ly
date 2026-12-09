@@ -2,6 +2,11 @@
 
 Dates are 2026. Version in package.json is 0.3.0; web build id comes from the content hash (see release/RELEASE-MANIFEST.json). Nothing below has been tested on a real device.
 
+## 9 Dec (branch dev-premium-1.0) — Count them, source-ZIP verification
+- New game "Count them" (numbers and counting): count 1-5 / 1-10 / 1-20 pictures by age band and pick the number (`src/learning/counting.js`, screen in play.js). Digits 0-9 are used in every language (local digits not built). The picture group is labelled and each picture is its own list item so a screen reader user can count by moving through them. Tests: `test/counting.test.mjs` (4 unit, 5000 questions per band re-checked) and `test/count.e2e.cjs` (37 checks incl. 200% and 300% text).
+- `scripts/verify-source-zip.mjs`: extracts a source ZIP into a fresh directory, checks for secrets and build output, then runs the unit tests and the reproducible build from there.
+- README corrected (stale test counts). Test changed (disclosed): game list in `test/i18n-usage.test.mjs` now includes `count`. New strings play.count.* in en/te/hi/ar are unreviewed drafts.
+
 ## 9 Dec (branch dev-final-rc1) — Word building game
 - New game "Build the word": spell a picture word from shuffled letters, using each language's own word list (`src/learning/wordbuild.js`, screen in `web/js/screens/play.js`). Tiles are visible letters, so Telugu/Hindi syllables stay whole and Arabic letters join when placed. A wrong letter is a gentle miss; Take back removes one letter; finishing speaks the word through the audio service (honest "unavailable" when no voice or recording).
 - Tests added: `test/wordbuild.test.mjs` (5 unit tests, 2000 generated questions per language re-checked by an independent verifier, fault injection) and `test/build.e2e.cjs` (37 checks, 4 languages, touch). The unit test found a real flaw (a 2-letter word could be handed over already in order); fixed.
