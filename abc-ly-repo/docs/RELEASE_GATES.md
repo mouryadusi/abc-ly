@@ -5,7 +5,7 @@ Each gate is tracked on its own. A gate is only marked done when its real eviden
 | Gate | Status | Evidence in this repo | What is still missing |
 |---|---|---|---|
 | A Core implementation | Partial | Alphabet journey for en/te/hi/ar, tracing, Missing Letter, finish screen, parent area, audio service with honest "unavailable" state | Full premium redesign of every screen, cartoon teachers, other subjects, 100+ languages (103 planned, 4 have content) |
-| B Automated QA | Passing on Chromium and Node only | 249 unit tests, 796 browser checks (Chromium), 774 bundle checks | Nothing runs on WKWebView, Android WebView, or real devices |
+| B Automated QA | Passing on Chromium and Node only | 258 unit tests, 870 browser checks (Chromium), 793 bundle checks | Nothing runs on WKWebView, Android WebView, or real devices |
 | C Accessibility verification | Chromium only | 360px en/ar checks, 40px touch targets, reduced motion, keyboard pen, large text at 200% and 300% (45 checks) | VoiceOver, TalkBack, Switch Control, real Dynamic Type (a feature-gated `font:-apple-system-body` rule is now in the CSS, but whether WKWebView scales with it is unverified), contrast audit by a person |
 | D Security and privacy verification | Partial | Security audit doc, PBKDF2 600k PIN with upgrade, no analytics or network calls in the app, test hook gated | PIN is a parental speed bump, not strong authentication (offline guessing possible by anyone who can read device storage). No independent review. Backup/restore and deletion not verified on a device |
 | E iOS native build | Not built here | Capacitor config, `ios:check`, white-screen diagnosis | Build on a Mac with Xcode (Build 4), run `npm run ios:check`, archive, test on a device |
