@@ -34,11 +34,24 @@ export function wordFor(code, ch) {
 }
 
 export function openLetter(c, stage = 0) {
+  stopAuto();
   const p = activeProfile(app.S), code = lang();
   app.ui.ch = c; app.ui.stage = stage; markSeen(app.S, p.id, code, c); app.S.last = { lang: code, ch: c }; persist(); go('letter');
 }
 const firstInList = () => { const q = app.ui.rq.length && app.ui.rq.includes(app.ui.ch); return (q ? app.ui.rq : chars(lang())).indexOf(app.ui.ch) === 0; };
+// After the last practice stage for the child's age is passed, the next letter opens by itself after a short pause. Any tap or key, Stay here,
+// choosing a stage or leaving the screen cancels it, so the child (or a screen-reader user) is never moved without a way to stop.
+let autoT = null;
+export function stopAuto() { if (autoT) { clearTimeout(autoT); autoT = null; } }
+function autoNext() {
+  stopAuto(); const ch = app.ui.ch, st = app.ui.stage;
+  autoT = setTimeout(() => { autoT = null; if (app.ui.ch === ch && app.ui.stage === st && $('#after [data-act=stay]')) step(1); }, AUTO_MS);
+  for (const ev of ['pointerdown', 'keydown']) view.addEventListener(ev, e => { if (!e.target.closest?.('[data-act=next]')) stopAuto(); }, { once: true });
+  return `<button class="btn btn--quiet" data-act="stay">${T('tool.stay')}</button><span class="caption" role="status" aria-live="polite">${T('fb.auto')}</span>`;
+}
+export const AUTO_MS = 2800;
 function step(d) {
+  stopAuto();
   const code = lang(), q = app.ui.rq.length && app.ui.rq.includes(app.ui.ch), f = q ? app.ui.rq : chars(code), i = f.indexOf(app.ui.ch);
   if (d > 0 && i === f.length - 1) { app.ui.finish = { code, kind: q ? 'revision' : 'alphabet' }; app.ui.rq = []; return go('finish'); }   // the end of the list is a milestone, not a silent wrap-around
   if (d < 0 && i <= 0) return;
@@ -122,7 +135,8 @@ function strokeAdvice(r) {
 
 const audioSay = t => { const f = $('#audioFb'); if (f) f.textContent = t; };
 export const actions = {
-  stage(b) { app.ui.stage = +b.dataset.s; sound('tap'); vLetter(); },
+  stay() { stopAuto(); const a = $('#after'); a.querySelector('[data-act=stay]')?.remove(); a.querySelector('.caption')?.remove(); say(T('fb.stay')); },
+  stage(b) { stopAuto(); app.ui.stage = +b.dataset.s; sound('tap'); vLetter(); },
   prev: () => step(-1),
   next: () => step(1),
   speak: () => play('name', lang(), app.ui.ch, { say: audioSay }),
@@ -152,7 +166,7 @@ export const actions = {
     say(strokes ? T('stroke.good') : T('fb.good', { c }), true);
     const nextName = stageNames()[app.ui.stage + 1], goNext = nextName ? `<button class="btn btn--accent" data-act="stage" data-s="${app.ui.stage + 1}">${T('fb.nextStage', { stage: nextName.toLowerCase() })}${ic('next')}</button>` : '';
     const moreLetters = planFor(p.age).stages.includes(app.ui.stage + 1) ? '' : `<button class="btn" data-act="next">${T('tool.next')}${ic('next')}</button>`;
-    $('#after').innerHTML = goNext + moreLetters;
+    $('#after').innerHTML = goNext + moreLetters + (moreLetters ? autoNext() : '');
     reward(before);
   },
   reveal() {
@@ -164,7 +178,7 @@ export const actions = {
   yes() {
     const p = activeProfile(app.S), before = starsNow();
     recordMemory(app.S, p.id, lang(), app.ui.ch, true, today()); persist(); say(T('fb.well'), true);
-    $('#after').innerHTML = `<button class="btn btn--accent" data-act="next">${T('tool.next')}${ic('next')}</button>`; reward(before);
+    $('#after').innerHTML = `<button class="btn btn--accent" data-act="next">${T('tool.next')}${ic('next')}</button>` + autoNext(); reward(before);
   },
   no() { const p = activeProfile(app.S); recordMemory(app.S, p.id, lang(), app.ui.ch, false, today()); persist(); app.ui.writer.setMode(''); say(T('fb.okay')); $('#after').innerHTML = ''; },
 };

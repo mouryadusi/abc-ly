@@ -37,8 +37,16 @@ export function check(iosDir) {
   ok('privacy manifest exists and declares no tracking', !!pm && /NSPrivacyTracking<\/key>\s*<false\/>/.test(pm));
   ok('privacy manifest is part of the Xcode project', /PrivacyInfo\.xcprivacy/.test(pbx));
   const icon = path.join(app, 'Assets.xcassets/AppIcon.appiconset');
-  const png = fs.existsSync(path.join(icon, 'AppIcon-512@2x.png')) ? fs.readFileSync(path.join(icon, 'AppIcon-512@2x.png')) : null;
+  // The icon can be missing in an installed app or in App Store Connect for four separate reasons; each is checked on its own.
+  let cj = null; try { cj = JSON.parse(read(path.join(icon, 'Contents.json')) ?? ''); } catch { /* reported below */ }
+  const imgs = cj?.images ?? [], files = imgs.map(i => i.filename).filter(Boolean);
+  ok('icon set: Contents.json exists, parses and lists at least one image file', !!cj && files.length > 0, 'Contents.json');
+  ok('icon set: every file Contents.json lists exists', files.length > 0 && files.every(f => fs.existsSync(path.join(icon, f))), files.filter(f => !fs.existsSync(path.join(icon, f))).join(', '));
+  const big = imgs.find(i => i.size === '1024x1024' && i.filename), png = big && fs.existsSync(path.join(icon, big.filename)) ? fs.readFileSync(path.join(icon, big.filename)) : null;
   ok('app icon is 1024x1024 with no alpha', !!png && png.readUInt32BE(16) === 1024 && png.readUInt32BE(20) === 1024 && png[25] === 2);
+  ok('app icon is not blank (a flat image compresses to almost nothing)', !!png && png.length > 8000, png ? `${png.length} bytes` : 'no 1024 icon');
+  const names = [...pbx.matchAll(/ASSETCATALOG_COMPILER_APPICON_NAME = "?([^";]+)"?;/g)].map(m => m[1]);
+  ok('the Xcode project points its build settings at the AppIcon set (ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon in every configuration)', names.length >= 1 && names.every(n => n === 'AppIcon'), names.join(',') || 'setting not found');
   // The bundled web app must be the current build, not an old copy.
   const pub = path.join(app, 'public'), mf = path.join(ROOT, 'dist/BUILD-MANIFEST.json'), pmf = path.join(pub, 'BUILD-MANIFEST.json');
   ok('bundled web app exists (run native:prepare then cap sync ios)', fs.existsSync(pmf), pmf);
