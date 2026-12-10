@@ -2,6 +2,13 @@
 
 Dates are 2026. Version in package.json is 0.3.0; web build id comes from the content hash (see release/RELEASE-MANIFEST.json). Nothing below has been tested on a real device.
 
+## 10 Dec (branch dev-abcly-redesign) — icon checks, auto-advance, mode routing tests
+- iOS icon (the "invisible logo" report): the repository's icon is valid (1024x1024, no alpha, not blank) and the cause is not reproduced here. `scripts/ios-check.mjs` now fails separately on a missing/invalid `Contents.json`, a listed file that is missing, a non-1024 or alpha icon, a blank/truncated icon, and a project that does not set `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon`. Each has a fault-injection test in `test/ios-check.test.mjs`. See `docs/IOS_LOGO_DIAGNOSIS.md`. Not verified on a device.
+- Check now moves a child on: after the last practice stage for their age is passed (or the memory self-check is confirmed), the next letter opens after 2.8 s in Discover, with a "Stay here" button; any tap, key, stage choice or leaving the screen cancels it. The last letter still goes to the finish screen. New strings fb.auto, tool.stay, fb.stay (en/te/hi/ar, unreviewed drafts).
+- `test/modes.e2e.cjs` (31 checks, 4 languages): choosing a letter or the Learn card opens Discover, each of Discover/Trace/Guided/From memory opens its own screen (From memory shows no answer), Check on an empty page records nothing, a pass saves progress, auto-advance goes to a different letter, Stay here and any tap cancel it.
+- Build: shipped JS drops whole-line `//` comments (not in sw.js or boot-guard.js) and CSS collapses newlines; the offline bundle is 1,336,819 bytes (budget test unchanged, 1.3 MB). Source files are unchanged.
+- Test changed (disclosed): `test/ios-check.test.mjs` fixture project file now includes the AppIcon build setting (a real Capacitor project has it); one test added.
+
 ## 9 Dec (branch dev-premium-final) — Add and take away, build trim, DB check
 - New game "Add and take away" (`src/learning/sums.js`): addition only within 5 for ages 3-4; addition and subtraction within 10 (5-6) and 20 (7-8); never negative; equation always left-to-right, labelled for screen readers. Tests: `test/sums.test.mjs` (4 unit, 5000 sums per band re-checked, fault injection), `test/sums.e2e.cjs` (37 checks, 4 languages, 200%/300% text).
 - Production build now drops CSS comments (`scripts/build.mjs`). The offline bundle had crossed the 1.3 MB budget test by 1 KB; the budget test is unchanged. Headroom is now about 1.5 KB, so the next feature must trim something else.
