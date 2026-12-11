@@ -12,6 +12,7 @@ import { earned } from '../../../src/learning/achievements.js';
 import { saveClip, deleteClip, playClip, hasClip, clearClips, canRecord, record, MAX_CLIP_MS } from '../audio.js';
 import { LANGUAGES, statusOf, matches, ordered, favourites, recents, toggleFavourite, noteRecent } from '../../../src/i18n/catalog.js';
 import { badgeList } from './rewards.js';
+import { dcSection, dcActions, dcWatch } from '../devicecheck.js';
 import { openLetter } from './lesson.js';
 import { lipi } from '../art/mascot.js';
 
@@ -115,7 +116,7 @@ export function vParent() {
   // Slow work (microphone prompt, file read, PIN hashing) may finish after the grown-up has left.
   if (!onScreen()) return;
   const cur = current(); app.ui.pc = cur.id;
-  const jump = [['progress', 'parent.title'], ['controls', 'ctl.title'], ['voice', 'voice.title'], ['children', 'parent.children'], ['settings', 'parent.settings'], ['trust', 'trust.title']];
+  const jump = [['progress', 'parent.title'], ['controls', 'ctl.title'], ['voice', 'voice.title'], ['children', 'parent.children'], ['settings', 'parent.settings'], ['trust', 'trust.title'], ['device', 'dc.title']];
   const badges = earned(app.S.progress[cur.id], app.LANGS);
   // Re-rendering after a choice keeps the reader's place and keyboard focus.
   const keep = view.dataset.kind === 'parent', y = scrollY, a = document.activeElement;
@@ -125,7 +126,7 @@ export function vParent() {
 <nav class="jump" aria-label="${T('a11y.sections')}">${jump.map(([id, k]) => `<button class="jump-btn" data-act="jump" data-to="p-${id}">${T(k)}</button>`).join('')}</nav>
 ${overview(cur)}${progress(cur)}
 <section class="card section panel" aria-labelledby="bg"><h2 id="bg">${ic('star')}${T('parent.badgesEarned')}</h2>${badges.length ? badgeList(badges, true) : `<p class="caption">${T('parent.noBadges')}</p>`}</section>
-<div class="split">${controls(cur)}${voice()}${children(cur)}${settings()}</div>${trust()}`, { tab: 'parent', kind: 'parent' });
+<div class="split">${controls(cur)}${voice()}${children(cur)}${settings()}</div>${trust()}${dcSection(section)}`, { tab: 'parent', kind: 'parent' });
   if (keep) { scrollTo(0, y); if (focus) view.querySelector(focus)?.focus({ preventScroll: true }); }
 }
 function download(cur) {
@@ -134,7 +135,10 @@ function download(cur) {
 }
 async function stopRecording() { const r = app.ui.rec; if (!r) return; r.stop(); await r.done; }
 
+const rerender = () => vParent();
+dcWatch(rerender);
 export const actions = {
+  dcrun: (b, e) => dcActions.dcrun(b, e, rerender), dctap: (b, e) => dcActions.dctap(b, e, rerender), dcreport: (b, e) => dcActions.dcreport(b, e, rerender),
   jump(b) { const el = view.querySelector('#' + b.dataset.to); el.scrollIntoView({ block: 'start' }); const h = el.querySelector('h2'); h.tabIndex = -1; h.focus({ preventScroll: true }); },
   practise(b) { app.ui.lang = app.ui.pl; const p = current(); app.S.active = p.id; app.ui.gate = false; openLetter(b.dataset.c, 1); },
   export: () => download(current()),

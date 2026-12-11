@@ -43,7 +43,7 @@ function routeInner() {
   // First-run setup is over once a child exists; adding another goes through the gate (Back included).
   if (p && r === 'welcome') return location.replace('#home');
   // "add" is part of the grown-up area, so passing the gate carries over to it.
-  if (r !== 'parent' && r !== 'gate' && r !== 'add') { app.ui.gate = false; app.ui.forgot = false; app.ui.voiceOpen = false; app.ui.voiceMsg = ''; app.ui.importMsg = null; app.ui.editOpen = false; app.ui.confirm = ''; app.ui.rec?.stop(); }
+  if (r !== 'parent' && r !== 'gate' && r !== 'add') { app.ui.gate = false; app.ui.forgot = false; app.ui.voiceOpen = false; app.ui.voiceMsg = ''; app.ui.importMsg = null; app.ui.editOpen = false; app.ui.confirm = ''; app.ui.rec?.stop(); app.ui.dc = null; }
   if (r !== 'welcome' && r !== 'add') app.ui.ob = null;
   if (r === 'add' && !app.ui.gate) return go('gate'); // adding a child is a grown-up task
   if (r === 'parent' && !app.ui.gate) return go('gate');

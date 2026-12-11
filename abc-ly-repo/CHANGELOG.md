@@ -2,6 +2,11 @@
 
 Dates are 2026. Version in package.json is 0.3.0; web build id comes from the content hash (see release/RELEASE-MANIFEST.json). Nothing below has been tested on a real device.
 
+## 11 Dec (branch dev-device-check, merged into dev-abcly-redesign) — Device check
+- New **Device check** in the grown-ups area (`web/js/devicecheck.js`, logic in `src/device/devicecheck.js`, guide in `docs/DEVICE_CHECK.md`): runs inside the real web view on an iPhone/iPad and reports touch support, scroll-blocking CSS, the document scroller, viewport-fit/safe-area insets, native vs browser, durable storage, voices, root text size and Reduce Motion, plus three live gestures (inner swipe, page swipe, three taps). Nothing is stored or sent; report lines are English, for support. This is how scrolling and touch get verified on a real device; it has not been run on one yet.
+- Tests: `test/devicecheck.test.mjs` (4 unit, fault injection) and `test/devicecheck.e2e.cjs` (12 checks, real touch swipes via Chromium CDP; says nothing about WKWebView).
+- New dc.* strings in en/te/hi/ar are unreviewed drafts. No existing test changed.
+
 ## 10 Dec (branch dev-abcly-redesign) — icon checks, auto-advance, mode routing tests
 - iOS icon (the "invisible logo" report): the repository's icon is valid (1024x1024, no alpha, not blank) and the cause is not reproduced here. `scripts/ios-check.mjs` now fails separately on a missing/invalid `Contents.json`, a listed file that is missing, a non-1024 or alpha icon, a blank/truncated icon, and a project that does not set `ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon`. Each has a fault-injection test in `test/ios-check.test.mjs`. See `docs/IOS_LOGO_DIAGNOSIS.md`. Not verified on a device.
 - Check now moves a child on: after the last practice stage for their age is passed (or the memory self-check is confirmed), the next letter opens after 2.8 s in Discover, with a "Stay here" button; any tap, key, stage choice or leaving the screen cancels it. The last letter still goes to the finish screen. New strings fb.auto, tool.stay, fb.stay (en/te/hi/ar, unreviewed drafts).
